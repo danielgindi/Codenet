@@ -9,7 +9,6 @@ public class AnyEndianReader : IDisposable
     private bool _LittleEndian = true;
     private bool _LeaveOpen = false;
     private byte[] _Buffer = new byte[8]; // large enough for 64-bit reads
-    static private byte[]? _StretchingBuffer;
 
     public AnyEndianReader(Stream input)
         : this(input, false)
@@ -100,29 +99,12 @@ public class AnyEndianReader : IDisposable
         return total;
     }
 
-    /// <returns>The bytes read, or <c>null</c> if fewer than <paramref name="length"/> bytes were available</returns>
+    /// <returns>A new array of exactly <paramref name="length"/> bytes, or <c>null</c> if fewer bytes were available</returns>
     public virtual byte[]? ReadBytes(int length)
     {
-        if (length > 64)
-        {
-            byte[] bytes = new byte[length];
-            if (FillBuffer(bytes, length) == length)
-            {
-                return bytes;
-            }
-        }
-        else
-        {
-            if (_StretchingBuffer == null || _StretchingBuffer.Length < length)
-            {
-                _StretchingBuffer = new byte[length];
-            }
-            if (FillBuffer(_StretchingBuffer, length) == length)
-            {
-                return _StretchingBuffer;
-            }
-        }
-        return null;
+        // Always a fresh array: the caller owns it, so it is safe to keep and to use from any thread
+        byte[] bytes = new byte[length];
+        return FillBuffer(bytes, length) == length ? bytes : null;
     }
 
     public virtual byte ReadByte()
