@@ -63,7 +63,7 @@ public class ImageBuffer : IDisposable
         set
         {
             _palette = value;
-            OnPaletteChange?.Invoke(this, null);
+            OnPaletteChange?.Invoke(this, EventArgs.Empty);
         }
     }
 

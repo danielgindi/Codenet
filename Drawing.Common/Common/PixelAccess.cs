@@ -127,7 +127,7 @@ public class PixelAccess : IDisposable
     {
         // creates pixel data
         pixelType = IsIndexed ? GetIndexedType(Parent.PixelFormat) : GetNonIndexedType(Parent.PixelFormat);
-        pixelData = Activator.CreateInstance(pixelType);
+        pixelData = Activator.CreateInstance(pixelType)!; // pixel types are non-nullable structs
         pixelDataPointer = MarshalToPointer(pixelData);
     }
 
@@ -202,7 +202,7 @@ public class PixelAccess : IDisposable
     /// <param name="imagePointer">The image pointer.</param>
     public void ReadRawData(IntPtr imagePointer)
     {
-        pixelData = Marshal.PtrToStructure(imagePointer, pixelType);
+        pixelData = Marshal.PtrToStructure(imagePointer, pixelType)!; // only null for IntPtr.Zero
     }
 
     /// <summary>
@@ -213,7 +213,7 @@ public class PixelAccess : IDisposable
     public void ReadData(byte[] buffer, int offset)
     {
         Marshal.Copy(buffer, offset, pixelDataPointer, Parent.BytesPerPixel);
-        pixelData = Marshal.PtrToStructure(pixelDataPointer, pixelType);
+        pixelData = Marshal.PtrToStructure(pixelDataPointer, pixelType)!; // only null for IntPtr.Zero
     }
 
     /// <summary>

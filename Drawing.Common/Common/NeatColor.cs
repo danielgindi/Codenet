@@ -138,7 +138,7 @@ public readonly struct NeatColor : IEquatable<NeatColor>
         return obj._value == _value;
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(object? other)
     {
         if (other is NeatColor)
         {

@@ -10,7 +10,6 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Codenet.Drawing</RootNamespace>
     <AssemblyName>Codenet.Drawing.Common.GdiPlus</AssemblyName>
-    <TargetFramework>netstandard2.1</TargetFramework>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SignAssembly>true</SignAssembly>
@@ -63,7 +62,7 @@
     <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Prefer32Bit>false</Prefer32Bit>
-    <DocumentationFile>..\_Release\Codenet.Drawing.Common.GdiPlus.xml</DocumentationFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>1701;1702;1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
@@ -72,5 +71,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Drawing.Common\Drawing.Common.csproj" />
     <ProjectReference Include="..\Drawing.Quantizers\Drawing.Quantizers.csproj" />
+  </ItemGroup>
+  <!-- GDI+ (System.Drawing) is Windows-only on modern .NET; declare it so callers get accurate CA1416 guidance -->
+  <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net5.0'))">
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>windows6.1</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 </Project>

@@ -114,7 +114,8 @@ public class DistinctSelectionQuantizer : BaseColorCacheQuantizer
             colorInfoList.Sort((DistinctColorInfo A, DistinctColorInfo B) => { return random.Next(foundColorCount); });
 
             // workaround for backgrounds, the most prevalent color
-            DistinctColorInfo background = colorInfoList.MaxBy(info => info.Count);
+            // Called explicitly: .NET 6+ has its own Enumerable.MaxBy, which makes the extension call ambiguous
+            DistinctColorInfo background = Extend.MaxBy(colorInfoList, info => info.Count);
             colorInfoList.Remove(background);
             colorCount--;
 
@@ -194,8 +195,9 @@ public class DistinctSelectionQuantizer : BaseColorCacheQuantizer
     /// </summary>
     private class ColorHueComparer : IEqualityComparer<DistinctColorInfo>
     {
-        public Boolean Equals(DistinctColorInfo x, DistinctColorInfo y)
+        public Boolean Equals(DistinctColorInfo? x, DistinctColorInfo? y)
         {
+            if (x is null || y is null) return ReferenceEquals(x, y);
             return x.Hue == y.Hue;
         }
 
@@ -210,8 +212,9 @@ public class DistinctSelectionQuantizer : BaseColorCacheQuantizer
     /// </summary>
     private class ColorSaturationComparer : IEqualityComparer<DistinctColorInfo>
     {
-        public Boolean Equals(DistinctColorInfo x, DistinctColorInfo y)
+        public Boolean Equals(DistinctColorInfo? x, DistinctColorInfo? y)
         {
+            if (x is null || y is null) return ReferenceEquals(x, y);
             return x.Saturation == y.Saturation;
         }
 
@@ -226,8 +229,9 @@ public class DistinctSelectionQuantizer : BaseColorCacheQuantizer
     /// </summary>
     private class ColorBrightnessComparer : IEqualityComparer<DistinctColorInfo>
     {
-        public Boolean Equals(DistinctColorInfo x, DistinctColorInfo y)
+        public Boolean Equals(DistinctColorInfo? x, DistinctColorInfo? y)
         {
+            if (x is null || y is null) return ReferenceEquals(x, y);
             return x.Brightness == y.Brightness;
         }
 

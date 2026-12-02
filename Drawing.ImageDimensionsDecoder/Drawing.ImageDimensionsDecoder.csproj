@@ -10,7 +10,6 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Codenet.Drawing</RootNamespace>
     <AssemblyName>Codenet.Drawing.ImageDimensionsDecoder</AssemblyName>
-  	<TargetFramework>netstandard2.1</TargetFramework>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SignAssembly>true</SignAssembly>
@@ -64,7 +63,7 @@
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <Prefer32Bit>false</Prefer32Bit>
     <NoWarn>1701;1702;1591</NoWarn>
-    <DocumentationFile>..\_Release\Codenet.Drawing.ImageDimensionsDecoder.xml</DocumentationFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\IO.AnyEndianReader\IO.AnyEndianReader.csproj" />

@@ -191,7 +191,7 @@ public class CsvReader : IDisposable
                 char c;
                 bool isQuoted;
 
-                line = StreamReader.ReadLine();
+                line = StreamReader.ReadLine() ?? string.Empty; // EOF yields an empty, ignored row
                 isQuoted = false;
                 for (int j = 0, len = line.Length; j < len; j++)
                 {
