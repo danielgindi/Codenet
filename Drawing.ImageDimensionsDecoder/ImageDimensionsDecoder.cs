@@ -391,7 +391,7 @@ public static class ImageDimensionsDecoder
                 byte[] buffer8 = new byte[8];
 
                 if (fileStream.Read(buffer8, 0, 8) == 8 &&
-                    CompareBytes(buffer, PNG_HEADER))
+                    CompareBytes(buffer8, PNG_HEADER))
                 {
                     // PNG
 
