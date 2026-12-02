@@ -36,7 +36,7 @@ public static class ImageDimensionsDecoder
         {
             littleEndian = true;
         }
-        else if (buffer[0] != 0x4D && buffer[1] != 0x4D) return null;
+        else if (buffer[0] != 0x4D || buffer[1] != 0x4D) return null;
 
         using (var reader = new AnyEndianReader(stream, true))
         {
@@ -54,7 +54,10 @@ public static class ImageDimensionsDecoder
             int orientation = 1, width = 0, height = 0;
             UInt32 exifIFDOffset = 0;
 
-            while (dirOffset != 0)
+            // IFD offsets come from the file: cap the walk so cyclic offsets can't loop forever.
+            // A valid file needs at most 3 (IFD0, IFD1, EXIF sub-IFD).
+            int ifdIndex = 0;
+            while (dirOffset != 0 && ifdIndex < 8)
             {
                 stream.Seek(offset + dirOffset, SeekOrigin.Begin);
 
@@ -98,8 +101,9 @@ public static class ImageDimensionsDecoder
                         switch (tag)
                         {
                             case ExifPropertyTag.PropertyTagOrientation:
-                                // Orientation tag
-                                orientation = (int)tagValue;
+                                // Orientation belongs to IFD0; IFD1 describes the embedded thumbnail
+                                if (ifdIndex == 0)
+                                    orientation = (int)tagValue;
                                 break;
                             case ExifPropertyTag.PropertyTagExifPixXDim:
                             case ExifPropertyTag.PropertyTagImageWidth:
@@ -124,6 +128,8 @@ public static class ImageDimensionsDecoder
                         stream.Seek(4, SeekOrigin.Current);
                     }
                 }
+
+                ifdIndex++;
 
                 if (dirOffset == exifIFDOffset)
                 {
