@@ -76,7 +76,11 @@ public static class ImageFrameProcessingUtil
             encodingOptions.Quality = 1.0f;
         }
 
-        var codec = SKCodec.Create(new MissingEOIJpegStream(sourceStream));
+        // MissingEOIJpegStream appends a JPEG end-of-image marker and reports a longer length.
+        // Only JPEG decoding benefits from it; other decoders (e.g. WebP in SkiaSharp 3.x) may crash on it.
+        var codec = SKCodec.Create(IsJpegStream(sourceStream)
+            ? new MissingEOIJpegStream(sourceStream)
+            : sourceStream);
         if (codec == null)
             return false;
 
@@ -342,5 +346,35 @@ public static class ImageFrameProcessingUtil
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Checks for the JPEG SOI marker (FF D8 FF) without moving the stream position.
+    /// </summary>
+    private static bool IsJpegStream(Stream stream)
+    {
+        // MissingEOIJpegStream depends on Length/Position, so non-seekable streams are passed through as-is
+        if (!stream.CanSeek)
+            return false;
+
+        var position = stream.Position;
+        try
+        {
+            var header = new byte[3];
+            int read = 0;
+            while (read < header.Length)
+            {
+                int count = stream.Read(header, read, header.Length - read);
+                if (count == 0)
+                    break;
+                read += count;
+            }
+
+            return read == header.Length && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+        }
+        finally
+        {
+            stream.Position = position;
+        }
     }
 }
