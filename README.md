@@ -39,7 +39,6 @@ Packages:
 * `Codenet.IO.CsvReader` - a full featured streaming csv reader (not depending on random file access)
 * `Codenet.Serialization` - Serialization utilities
 * `Codenet.Text` - Text utilities and extensions
-* `Codenet.Threading` - Threading utilities
 * `Codenet.Encryption.XXTEA` - XXTEA implementation
 
 ## Me
