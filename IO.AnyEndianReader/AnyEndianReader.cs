@@ -8,7 +8,7 @@ public class AnyEndianReader : IDisposable
     private Stream? _Stream;
     private bool _LittleEndian = true;
     private bool _LeaveOpen = false;
-    private byte[] _Buffer = new byte[4];
+    private byte[] _Buffer = new byte[8]; // large enough for 64-bit reads
     static private byte[]? _StretchingBuffer;
 
     public AnyEndianReader(Stream input)
@@ -78,13 +78,35 @@ public class AnyEndianReader : IDisposable
 
     #region Readers
 
+    /// <summary>
+    /// Reads exactly <paramref name="count"/> bytes unless the stream ends first (a single Stream.Read may return fewer).
+    /// At end of stream, the rest of the buffer is zeroed, so numeric reads yield 0 like <see cref="ReadByte"/> does.
+    /// </summary>
+    /// <returns>The number of bytes actually read</returns>
+    private int FillBuffer(byte[] buffer, int count)
+    {
+        var stream = Stream;
+        int total = 0;
+        while (total < count)
+        {
+            int read = stream.Read(buffer, total, count - total);
+            if (read == 0) break;
+            total += read;
+        }
+
+        if (total < count)
+            Array.Clear(buffer, total, count - total);
+
+        return total;
+    }
+
     /// <returns>The bytes read, or <c>null</c> if fewer than <paramref name="length"/> bytes were available</returns>
     public virtual byte[]? ReadBytes(int length)
     {
         if (length > 64)
         {
             byte[] bytes = new byte[length];
-            if (Stream.Read(bytes, 0, length) == length)
+            if (FillBuffer(bytes, length) == length)
             {
                 return bytes;
             }
@@ -95,7 +117,7 @@ public class AnyEndianReader : IDisposable
             {
                 _StretchingBuffer = new byte[length];
             }
-            if (Stream.Read(_StretchingBuffer, 0, length) == length)
+            if (FillBuffer(_StretchingBuffer, length) == length)
             {
                 return _StretchingBuffer;
             }
@@ -117,7 +139,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual Int16 ReadInt16()
     {
-        Stream.Read(_Buffer, 0, 2);
+        FillBuffer(_Buffer, 2);
         if (_LittleEndian)
         {
             return (short)(_Buffer[0] | _Buffer[1] << 8);
@@ -130,7 +152,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual UInt16 ReadUInt16()
     {
-        Stream.Read(_Buffer, 0, 2);
+        FillBuffer(_Buffer, 2);
         if (_LittleEndian)
         {
             return (UInt16)(_Buffer[0] | _Buffer[1] << 8);
@@ -143,7 +165,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual Int32 ReadInt32()
     {
-        Stream.Read(_Buffer, 0, 4);
+        FillBuffer(_Buffer, 4);
         if (_LittleEndian)
         {
             return (Int32)(_Buffer[0] | _Buffer[1] << 8 | _Buffer[2] << 16 | _Buffer[3] << 24);
@@ -156,7 +178,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual UInt32 ReadUInt32()
     {
-        Stream.Read(_Buffer, 0, 4);
+        FillBuffer(_Buffer, 4);
         if (_LittleEndian)
         {
             return (UInt32)(_Buffer[0] | _Buffer[1] << 8 | _Buffer[2] << 16 | _Buffer[3] << 24);
@@ -169,28 +191,33 @@ public class AnyEndianReader : IDisposable
 
     public virtual Int64 ReadInt64()
     {
-        Stream.Read(_Buffer, 0, 8);
-        if (_LittleEndian)
-        {
-            return (Int64)(_Buffer[0] | _Buffer[1] << 8 | _Buffer[2] << 16 | _Buffer[3] << 24);
-        }
-        else
-        {
-            return (Int64)(_Buffer[3] | _Buffer[2] << 8 | _Buffer[1] << 16 | _Buffer[0] << 24);
-        }
+        return unchecked((Int64)ReadRawUInt64());
     }
 
     public virtual UInt64 ReadUInt64()
     {
-        Stream.Read(_Buffer, 0, 8);
+        return ReadRawUInt64();
+    }
+
+    /// <summary>
+    /// Reads 8 bytes and assembles them in 64-bit arithmetic (int shifts of 32+ bits would wrap around).
+    /// </summary>
+    private UInt64 ReadRawUInt64()
+    {
+        FillBuffer(_Buffer, 8);
+
+        UInt64 value = 0;
         if (_LittleEndian)
         {
-            return (UInt64)(_Buffer[0] | _Buffer[1] << 8 | _Buffer[2] << 16 | _Buffer[3] << 24 | _Buffer[4] << 32 | _Buffer[5] << 40 | _Buffer[6] << 48 | _Buffer[7] << 56);
+            for (int i = 7; i >= 0; i--)
+                value = value << 8 | _Buffer[i];
         }
         else
         {
-            return (UInt64)(_Buffer[7] | _Buffer[6] << 8 | _Buffer[5] << 16 | _Buffer[4] << 24 | _Buffer[3] << 32 | _Buffer[2] << 40 | _Buffer[1] << 48 | _Buffer[0] << 56);
+            for (int i = 0; i < 8; i++)
+                value = value << 8 | _Buffer[i];
         }
+        return value;
     }
 
     #endregion
