@@ -6,6 +6,10 @@ namespace Codenet.Drawing.Util.Skia;
 
 public static class SKBitmapExifExtensions
 {
+    // EXIF transforms are exact 90° rotations/flips on integer offsets, so nearest sampling is lossless.
+    // Passed explicitly because SkiaSharp v4 obsoletes the DrawBitmap overloads without sampling.
+    private static readonly SKSamplingOptions NearestSampling = new SKSamplingOptions(SKFilterMode.Nearest);
+
     public static SKBitmap? MakeWithAppliedExifOrientation(this SKBitmap bitmap, int exifOrientation)
     {
         if (exifOrientation < 2 || exifOrientation > 8)
@@ -62,7 +66,7 @@ public static class SKBitmapExifExtensions
                     break;
             }
 
-            canvas.DrawBitmap(bitmap, 0, 0);
+            canvas.DrawBitmap(bitmap, 0, 0, NearestSampling);
 
             return rotatedBitmap;
         }

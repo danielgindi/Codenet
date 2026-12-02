@@ -12,6 +12,9 @@ public static class ImageThumbnailUtil
 {
     private static SKSamplingOptions DefaultSamplingOptions = new SKSamplingOptions(SKCubicResampler.Mitchell);
 
+    // For 1:1 blits of an already-resized bitmap; same as the implicit default before SkiaSharp v4.
+    private static readonly SKSamplingOptions NearestSampling = new SKSamplingOptions(SKFilterMode.Nearest);
+
     public static bool MakeThumbnail(
         string sourcePath,
         string destPath,
@@ -316,7 +319,8 @@ public static class ImageThumbnailUtil
             targetRect = null;
         }
 
-        using var path = new SKPath();
+        // SKPath mutators are obsolete in SkiaSharp v4: build with SKPathBuilder, then detach an immutable SKPath.
+        using var pathBuilder = new SKPathBuilder();
 
         var hasRounded = cornerRadiusTopLeft > 0 ||
             cornerRadiusTopRight > 0 ||
@@ -329,7 +333,7 @@ public static class ImageThumbnailUtil
                 cornerRadiusTopRight == cornerRadiusBottomRight &&
                 cornerRadiusBottomRight == cornerRadiusBottomLeft)
             {
-                path.AddRoundRect(borderRect, cornerRadiusTopLeft, cornerRadiusTopLeft);
+                pathBuilder.AddRoundRect(borderRect, cornerRadiusTopLeft, cornerRadiusTopLeft);
             }
             else
             {
@@ -339,21 +343,21 @@ public static class ImageThumbnailUtil
                 {
                     cornerW = Math.Min(borderRect.Width - Math.Min(cornerRadiusTopRight, borderRect.Width), cornerRadiusTopLeft);
                     cornerH = Math.Min(borderRect.Height - Math.Min(cornerRadiusBottomLeft, borderRect.Height), cornerRadiusTopLeft);
-                    path.ArcTo(SKRect.Create(
+                    pathBuilder.ArcTo(SKRect.Create(
                         new SKPoint(borderRect.Left, borderRect.Top),
                         new SKSize(borderRect.Left + cornerW * 2, borderRect.Top + cornerH * 2)),
                         180, 90, false);
                 }
                 else
                 {
-                    path.MoveTo(0, 0);
+                    pathBuilder.MoveTo(0, 0);
                 }
 
                 if (cornerRadiusTopRight > 0)
                 {
                     cornerW = Math.Min(borderRect.Width - Math.Min(cornerRadiusTopLeft, borderRect.Width), cornerRadiusTopRight);
                     cornerH = Math.Min(borderRect.Height - Math.Min(cornerRadiusBottomRight, borderRect.Height), cornerRadiusTopRight);
-                    path.ArcTo(SKRect.Create(
+                    pathBuilder.ArcTo(SKRect.Create(
                         new SKPoint(
                             borderRect.Left + borderRect.Width - cornerW * 2,
                             borderRect.Top),
@@ -362,14 +366,14 @@ public static class ImageThumbnailUtil
                 }
                 else
                 {
-                    path.LineTo(borderRect.Right, 0);
+                    pathBuilder.LineTo(borderRect.Right, 0);
                 }
 
                 if (cornerRadiusBottomRight > 0)
                 {
                     cornerW = Math.Min(borderRect.Width - Math.Min(cornerRadiusBottomLeft, borderRect.Width), cornerRadiusBottomRight);
                     cornerH = Math.Min(borderRect.Height - Math.Min(cornerRadiusTopRight, borderRect.Height), cornerRadiusBottomRight);
-                    path.ArcTo(SKRect.Create(
+                    pathBuilder.ArcTo(SKRect.Create(
                         new SKPoint(
                             borderRect.Left + borderRect.Width - cornerW * 2,
                             borderRect.Top + borderRect.Height - cornerH * 2),
@@ -378,30 +382,32 @@ public static class ImageThumbnailUtil
                 }
                 else
                 {
-                    path.LineTo(borderRect.Right, borderRect.Bottom);
+                    pathBuilder.LineTo(borderRect.Right, borderRect.Bottom);
                 }
 
                 if (cornerRadiusBottomLeft > 0)
                 {
                     cornerW = Math.Min(borderRect.Width - Math.Min(cornerRadiusBottomRight, borderRect.Width), cornerRadiusBottomLeft);
                     cornerH = Math.Min(borderRect.Height - Math.Min(cornerRadiusTopLeft, borderRect.Height), cornerRadiusBottomLeft);
-                    path.ArcTo(SKRect.Create(
+                    pathBuilder.ArcTo(SKRect.Create(
                         new SKPoint(borderRect.Left, borderRect.Top + borderRect.Height - cornerH * 2),
                         new SKSize(cornerW * 2, cornerH * 2)),
                         90, 90, false);
                 }
                 else
                 {
-                    path.LineTo(0, borderRect.Bottom);
+                    pathBuilder.LineTo(0, borderRect.Bottom);
                 }
 
-                path.Close();
+                pathBuilder.Close();
             }
         }
         else
         {
-            path.AddRect(borderRect);
+            pathBuilder.AddRect(borderRect);
         }
+
+        using var path = pathBuilder.Detach();
 
         if (backgroundColor != null &&
             targetRect != null &&
@@ -424,7 +430,7 @@ public static class ImageThumbnailUtil
         var scaledBitmap = destSize.Width != bitmap.Width || destSize.Height != bitmap.Height
             ? bitmap.Resize(destSize, DefaultSamplingOptions)
             : bitmap;
-        canvas.DrawBitmap(scaledBitmap, targetRect ?? borderRect);
+        canvas.DrawBitmap(scaledBitmap, targetRect ?? borderRect, NearestSampling);
 
         if (hasRounded || targetRect != null)
         {
