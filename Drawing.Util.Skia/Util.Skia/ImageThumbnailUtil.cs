@@ -45,15 +45,9 @@ public static class ImageThumbnailUtil
             (borderWidth > 0 && borderColor != null)
             || (cornerRadius > 0 && roundedCorners != Corner.None);
 
-        var dimensions = ImageDimensionsDecoder.GetImageRawSizeAndOrientation(sourcePath);
+        var dimensions = GetSourceSizeAndOrientation(sourcePath);
 
-        if (dimensions == null)
-        {
-            var bounds = SKBitmap.DecodeBounds(sourcePath);
-            dimensions = new ImageDimensionsDecoder.ImageSize { RawSize = new Size(bounds.Width, bounds.Height) };
-        }
-
-        var sourceSize = dimensions.Value.TransformedSize;
+        var sourceSize = dimensions.TransformedSize;
 
         if ((boundsX <= 0 || boundsY <= 0) && !fixedFinalSize)
         {
@@ -139,8 +133,8 @@ public static class ImageThumbnailUtil
         }
 
         encodingOptions ??= ImageSaveUtil.EncodingOptionsWithQualityBasedOnSize(
-            dimensions.Value.TransformedSize.Width,
-            dimensions.Value.TransformedSize.Height);
+            dimensions.TransformedSize.Width,
+            dimensions.TransformedSize.Height);
 
         var retValue = ImageFrameProcessingUtil.ProcessMultiframeImage(sourcePath, destPath, destinationFormat, encodingOptions, (frame, selectedFormat) =>
         {
@@ -149,11 +143,11 @@ public static class ImageThumbnailUtil
 
             try
             {
-                if (dimensions.Value.RequiredRotationToRevert != ImageDimensionsDecoder.RotateFlipType.None)
+                if (dimensions.RequiredRotationToRevert != ImageDimensionsDecoder.RotateFlipType.None)
                 {
                     try
                     {
-                        transformedFrame = transformedFrame.MakeWithAppliedExifOrientation(dimensions.Value.ExifOrientation) ?? transformedFrame;
+                        transformedFrame = transformedFrame.MakeWithAppliedExifOrientation(dimensions.ExifOrientation) ?? transformedFrame;
                     }
                     catch { }
                 }
@@ -230,17 +224,11 @@ public static class ImageThumbnailUtil
         float borderWidth,
         SKColor? borderColor = null)
     {
-        var dimensions = ImageDimensionsDecoder.GetImageRawSizeAndOrientation(sourcePath);
-
-        if (dimensions == null)
-        {
-            var bounds = SKBitmap.DecodeBounds(sourcePath);
-            dimensions = new ImageDimensionsDecoder.ImageSize { RawSize = new Size(bounds.Width, bounds.Height) };
-        }
+        var dimensions = GetSourceSizeAndOrientation(sourcePath);
 
         encodingOptions ??= ImageSaveUtil.EncodingOptionsWithQualityBasedOnSize(
-            dimensions.Value.TransformedSize.Width,
-            dimensions.Value.TransformedSize.Height);
+            dimensions.TransformedSize.Width,
+            dimensions.TransformedSize.Height);
 
         return ImageFrameProcessingUtil.ProcessMultiframeImage(sourcePath, destPath, destinationFormat, encodingOptions, (frame, selectedFormat) =>
         {
@@ -249,11 +237,11 @@ public static class ImageThumbnailUtil
 
             try
             {
-                if (dimensions.Value.RequiredRotationToRevert != ImageDimensionsDecoder.RotateFlipType.None)
+                if (dimensions.RequiredRotationToRevert != ImageDimensionsDecoder.RotateFlipType.None)
                 {
                     try
                     {
-                        transformedFrame = transformedFrame.MakeWithAppliedExifOrientation(dimensions.Value.ExifOrientation) ?? transformedFrame;
+                        transformedFrame = transformedFrame.MakeWithAppliedExifOrientation(dimensions.ExifOrientation) ?? transformedFrame;
                     }
                     catch { }
                 }
@@ -298,6 +286,30 @@ public static class ImageThumbnailUtil
 
             return bitmap;
         });
+    }
+
+    /// <summary>
+    /// Raw (pre-rotation) size and EXIF orientation of the source image.
+    /// Falls back to Skia's codec for formats ImageDimensionsDecoder doesn't parse (e.g. WebP, HEIF),
+    /// so their orientation isn't lost. Only headers are read; pixels are not decoded.
+    /// </summary>
+    private static ImageDimensionsDecoder.ImageSize GetSourceSizeAndOrientation(string sourcePath)
+    {
+        var dimensions = ImageDimensionsDecoder.GetImageRawSizeAndOrientation(sourcePath);
+        if (dimensions != null)
+            return dimensions.Value;
+
+        using var codec = SKCodec.Create(sourcePath);
+
+        // Undecodable: empty size, the frame processing will fail on its own
+        if (codec == null)
+            return new ImageDimensionsDecoder.ImageSize { RawSize = Size.Empty };
+
+        return new ImageDimensionsDecoder.ImageSize
+        {
+            RawSize = new Size(codec.Info.Width, codec.Info.Height),
+            ExifOrientation = (int)codec.EncodedOrigin, // SKEncodedOrigin values are the EXIF values (1-8)
+        };
     }
 
     private static void RenderWithRoundCornersAndBorder(
