@@ -258,11 +258,12 @@ public static class ImageThumbnailUtil
                 RenderWithRoundCornersAndBorder(
                     canvas: canvas,
                     bitmap: transformedFrame,
+                    // Size after EXIF rotation (orientations 5-8 swap width and height)
                     borderRect: new SKRectI(
                         halfBorderWidth,
                         halfBorderWidth,
-                        frame.Width - halfBorderWidth,
-                        frame.Height - halfBorderWidth
+                        transformedFrame.Width - halfBorderWidth,
+                        transformedFrame.Height - halfBorderWidth
                     ),
                     cornerRadiusTopLeft: (roundedCorners & Corner.TopLeft) != Corner.None ? cornerRadius : 0,
                     cornerRadiusTopRight: (roundedCorners & Corner.TopRight) != Corner.None ? cornerRadius : 0,
