@@ -148,12 +148,13 @@ public static class ImageMarginCropUtil
         if (sourceStream == null) return false;
         if (destPath == null) return false;
 
-        ImageFrameProcessingUtil.ProcessMultiframeImage(sourceStream, destPath, null, encodingOptions ?? new(), (image, _) =>
+        return ImageFrameProcessingUtil.ProcessMultiframeImage(sourceStream, destPath, null, encodingOptions ?? new(), (image, _) =>
         {
-            return SKBitmap.FromImage(CropMargins(image, colorCrop, colorDistanceAllowed));
-        });
+            using var cropped = CropMargins(image, colorCrop, colorDistanceAllowed);
 
-        return true;
+            // No margins to crop: keep the frame as-is
+            return cropped == null ? image : SKBitmap.FromImage(cropped);
+        });
     }
 
     /// <summary>
