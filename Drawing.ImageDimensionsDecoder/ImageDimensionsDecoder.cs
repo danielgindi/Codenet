@@ -161,13 +161,19 @@ public static class ImageDimensionsDecoder
         ImageSize? exifSize = null;
         Size? originalSize = null;
 
-        while (stream.Read(buffer, 0, 2) == 2 && buffer[0] == 0xFF &&
-            ((buffer[1] >= 0xE0 && buffer[1] <= 0xEF) ||
-            buffer[1] == 0xDB ||
-            buffer[1] == 0xDD ||
-            buffer[1] == 0xC4 || buffer[1] == 0xC2 ||
-            buffer[1] == 0xC0))
+        while (stream.Read(buffer, 0, 2) == 2 && buffer[0] == 0xFF)
         {
+            // Fill bytes (FF FF ...) may pad before a marker
+            if (buffer[1] == 0xFF)
+            {
+                stream.Seek(-1, SeekOrigin.Current);
+                continue;
+            }
+
+            // Start of scan / end of image: no header segments left
+            if (buffer[1] == 0xDA || buffer[1] == 0xD9)
+                break;
+
             if (buffer[1] == 0xE1)
             { // APP1 / EXIF — orientation only; size comes from SOF
                 Int64 segmentStart = stream.Position;   // right after the FF E1 marker bytes
@@ -194,8 +200,8 @@ public static class ImageDimensionsDecoder
                 // from inside this branch. But simpler: rewind to right after the length field.
                 stream.Seek(segmentStart + segmentLength, SeekOrigin.Begin);
             }
-            else if (buffer[1] == 0xC0 || buffer[1] == 0xC2)
-            { // SOF0 / SOF2 — read the actual JPEG dimensions
+            else if (IsStartOfFrameMarker(buffer[1]))
+            { // SOFn — read the actual JPEG dimensions
 
                 // Skip Lf (precision), P (number of components)
                 stream.Seek(3, SeekOrigin.Current);
@@ -206,9 +212,12 @@ public static class ImageDimensionsDecoder
                 originalSize = new Size(
                     buffer[2] << 8 | buffer[3],   // width
                     buffer[0] << 8 | buffer[1]);  // height
+
+                // APP1/EXIF always precedes the frame header, so there is nothing more to read
+                break;
             }
             else
-            { // Skip APPn / DQT / DHT seg
+            { // Skip any other segment (APPn, DQT, DHT, DRI, COM, ...)
                 if (stream.Read(buffer, 0, 2) == 2)
                 { // Marker segment length
                     stream.Seek((int)((buffer[0] << 8) | buffer[1]) - 2, SeekOrigin.Current);
@@ -231,6 +240,15 @@ public static class ImageDimensionsDecoder
 
         // No SOF found: EXIF is only usable as a fallback if it carried the dimensions
         return exifSize != null && !exifSize.Value.RawSize.IsEmpty ? exifSize : null;
+    }
+
+    /// <summary>
+    /// SOF0-SOF15, excluding DHT (C4), JPG (C8) and DAC (CC), which share the marker range.
+    /// </summary>
+    private static bool IsStartOfFrameMarker(byte marker)
+    {
+        return marker >= 0xC0 && marker <= 0xCF &&
+            marker != 0xC4 && marker != 0xC8 && marker != 0xCC;
     }
 
     #region ICNS Definitions
