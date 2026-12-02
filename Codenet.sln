@@ -15,8 +15,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Geography", "Geography\Geog
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Drawing.ImageDimensionsDecoder", "Drawing.ImageDimensionsDecoder\Drawing.ImageDimensionsDecoder.csproj", "{0C52E890-8839-4522-9BE6-79104E056111}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Serialization", "Serialization\Serialization.csproj", "{C4C54C77-2542-4483-88D3-0E9B31A25A05}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Drawing.ImageProcessing", "Drawing.ImageProcessing\Drawing.ImageProcessing.csproj", "{A5550BAA-FA2F-4AEA-808A-65B3F9EDB10F}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Text", "Text\Text.csproj", "{8B0ADF2A-FEFA-41C6-9D96-3E4A3C137D98}"
@@ -71,10 +69,6 @@ Global
 		{0C52E890-8839-4522-9BE6-79104E056111}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0C52E890-8839-4522-9BE6-79104E056111}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0C52E890-8839-4522-9BE6-79104E056111}.Release|Any CPU.Build.0 = Release|Any CPU
-		{C4C54C77-2542-4483-88D3-0E9B31A25A05}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{C4C54C77-2542-4483-88D3-0E9B31A25A05}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{C4C54C77-2542-4483-88D3-0E9B31A25A05}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{C4C54C77-2542-4483-88D3-0E9B31A25A05}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A5550BAA-FA2F-4AEA-808A-65B3F9EDB10F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A5550BAA-FA2F-4AEA-808A-65B3F9EDB10F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A5550BAA-FA2F-4AEA-808A-65B3F9EDB10F}.Release|Any CPU.ActiveCfg = Release|Any CPU

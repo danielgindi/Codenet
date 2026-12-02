@@ -37,7 +37,6 @@ Packages:
 * `Codenet.IO` - File/folder utilities
 * `Codenet.IO.AnyEndianReader` - big/little endian reader, switchable during reading
 * `Codenet.IO.CsvReader` - a full featured streaming csv reader (not depending on random file access)
-* `Codenet.Serialization` - Serialization utilities
 * `Codenet.Text` - Text utilities and extensions
 * `Codenet.Encryption.XXTEA` - XXTEA implementation
 
