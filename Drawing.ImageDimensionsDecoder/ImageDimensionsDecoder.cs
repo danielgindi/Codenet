@@ -22,7 +22,7 @@ public static class ImageDimensionsDecoder
     private const UInt16 EXIF_TAGTYPE_SSHORT = 8;	// SSHORT   16-bit signed integer
     private const UInt16 EXIF_TAGTYPE_SLONG = 9;	// SLONG    32-bit signed integer
 
-    private static ImageSize? GetImageSize_EXIF(FileStream stream)
+    private static ImageSize? GetImageSize_EXIF(FileStream stream, bool requireDimensions = true)
     {
         byte[] buffer = new byte[4];
 
@@ -146,6 +146,10 @@ public static class ImageDimensionsDecoder
                     ExifOrientation = orientation
                 };
             }
+
+            // Callers that take the size from elsewhere (JPEG SOF) still need the orientation
+            if (!requireDimensions)
+                return new ImageSize { ExifOrientation = orientation };
         }
 
         return null;
@@ -180,7 +184,7 @@ public static class ImageDimensionsDecoder
                     if (stream.Read(buffer, 0, 2) != 2 ||
                         buffer[0] != 0x00 || buffer[1] != 0x00) return null;
 
-                    exifSize = GetImageSize_EXIF(stream) ?? exifSize;
+                    exifSize = GetImageSize_EXIF(stream, requireDimensions: false) ?? exifSize;
                 }
 
                 // Whatever the EXIF parser left us sitting on, jump to the end of the APP1 segment
@@ -225,7 +229,8 @@ public static class ImageDimensionsDecoder
             };
         }
 
-        return exifSize;
+        // No SOF found: EXIF is only usable as a fallback if it carried the dimensions
+        return exifSize != null && !exifSize.Value.RawSize.IsEmpty ? exifSize : null;
     }
 
     #region ICNS Definitions
