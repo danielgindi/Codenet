@@ -426,11 +426,12 @@ public static class ImageThumbnailUtil
             targetRect != null &&
             !targetRect!.Value.Contains(borderRect))
         {
-            canvas.DrawPath(path, new SKPaint
+            using var fillPaint = new SKPaint
             {
                 Style = SKPaintStyle.Fill,
                 Color = backgroundColor!.Value,
-            });
+            };
+            canvas.DrawPath(path, fillPaint);
         }
 
         if (hasRounded || targetRect != null)
@@ -443,7 +444,16 @@ public static class ImageThumbnailUtil
         var scaledBitmap = destSize.Width != bitmap.Width || destSize.Height != bitmap.Height
             ? bitmap.Resize(destSize, DefaultSamplingOptions)
             : bitmap;
-        canvas.DrawBitmap(scaledBitmap, targetRect ?? borderRect, NearestSampling);
+        try
+        {
+            canvas.DrawBitmap(scaledBitmap, targetRect ?? borderRect, NearestSampling);
+        }
+        finally
+        {
+            // Resize allocates a new native bitmap; the source bitmap is owned by the caller
+            if (scaledBitmap != bitmap)
+                scaledBitmap?.Dispose();
+        }
 
         if (hasRounded || targetRect != null)
         {
@@ -452,13 +462,14 @@ public static class ImageThumbnailUtil
 
         if (borderWidth > 0f && borderColor != null && borderColor.Value.Alpha > 0)
         {
-            canvas.DrawPath(path, new SKPaint
+            using var strokePaint = new SKPaint
             {
                 Style = SKPaintStyle.Stroke,
                 Color = borderColor.Value,
                 StrokeWidth = borderWidth,
                 IsAntialias = true
-            });
+            };
+            canvas.DrawPath(path, strokePaint);
         }
     }
 

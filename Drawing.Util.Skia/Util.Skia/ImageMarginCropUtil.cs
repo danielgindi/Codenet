@@ -124,7 +124,9 @@ public static class ImageMarginCropUtil
             return null;
         }
 
-        return SKImage.FromBitmap(bitmap).Subset(SKRectI.Create(new SKPointI(iLinesLeft, iLinesTop), new SKSizeI(newWidth, newHeight)));
+        // FromBitmap copies the pixels; the subset keeps its own reference, so the full image can go
+        using var image = SKImage.FromBitmap(bitmap);
+        return image.Subset(SKRectI.Create(new SKPointI(iLinesLeft, iLinesTop), new SKSizeI(newWidth, newHeight)));
     }
 
     /// <summary>
