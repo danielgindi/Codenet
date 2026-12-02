@@ -30,28 +30,29 @@ public class WuColorQuantizer : BaseColorQuantizer
 
     #region Fields
 
-    private Int32[] reds;
-    private Int32[] greens;
-    private Int32[] blues;
-    private Int32[] sums;
-    private Int32[] indices;
+    // Per-run state: assigned when the quantizer is prepared, and only used between Prepare() and Finish()
+    private Int32[] reds = null!;
+    private Int32[] greens = null!;
+    private Int32[] blues = null!;
+    private Int32[] sums = null!;
+    private Int32[] indices = null!;
 
-    private Int64[,,] weights;
-    private Int64[,,] momentsRed;
-    private Int64[,,] momentsGreen;
-    private Int64[,,] momentsBlue;
-    private Single[,,] moments;
+    private Int64[,,] weights = null!;
+    private Int64[,,] momentsRed = null!;
+    private Int64[,,] momentsGreen = null!;
+    private Int64[,,] momentsBlue = null!;
+    private Single[,,] moments = null!;
 
-    private Int32[] tag;
-    private Int32[] quantizedPixels;
-    private Int32[] table;
-    private UInt32[] pixels;
+    private Int32[] tag = null!;
+    private Int32[] quantizedPixels = null!;
+    private Int32[] table = null!;
+    private UInt32[] pixels = null!;
 
     private Int32 imageWidth;
     private Int32 imageSize;
     private Int32 pixelIndex;
 
-    private WuColorCube[] cubes;
+    private WuColorCube[] cubes = null!;
 
     #endregion
 
@@ -578,14 +579,14 @@ public class WuColorQuantizer : BaseColorQuantizer
     {
         base.OnFinish();
 
-        cubes = null;
-        weights = null;
-        momentsRed = null;
-        momentsGreen = null;
-        momentsBlue = null;
-        moments = null;
-        quantizedPixels = null;
-        pixels = null;
+        cubes = null!;
+        weights = null!;
+        momentsRed = null!;
+        momentsGreen = null!;
+        momentsBlue = null!;
+        moments = null!;
+        quantizedPixels = null!;
+        pixels = null!;
     }
 
     #endregion

@@ -1,8 +1,6 @@
 ﻿using Codenet.Drawing.Quantizers.Quantizers;
 using SkiaSharp;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.Skia;
 
 public class ImageEncodingOptions

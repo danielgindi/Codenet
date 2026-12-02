@@ -164,7 +164,7 @@ public static partial class StringExtensions
     }
 
     private static void InternalSplitOmitEmptyEntries(
-        string source, int[] sepList, int[] lengthList, int numReplaces,
+        string source, int[] sepList, int[]? lengthList, int numReplaces,
         out string[] arrStrings, out string[] arrWhitespace)
     {
         int maxStrings = (numReplaces < 0x7fffffff) ? (numReplaces + 1) : 0x7fffffff;

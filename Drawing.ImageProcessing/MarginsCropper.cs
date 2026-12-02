@@ -14,7 +14,7 @@ public static class MarginsCropper
     /// <returns>Image after cropping, or null if there's no work to do.
     /// If result is zero width or zero height, returns null
     /// </returns>
-    public static Image CropMargins(Bitmap image, Color color, double colorDistanceAllowed = 0.0)
+    public static Image? CropMargins(Bitmap image, Color color, double colorDistanceAllowed = 0.0)
     {
         return ImageMarginCropUtil.CropMargins(image, color, colorDistanceAllowed);
     }

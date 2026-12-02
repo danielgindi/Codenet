@@ -11,8 +11,6 @@ using Codenet.IO;
 using SkiaSharp;
 using System.Drawing;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.Skia;
 
 public static class ImageFrameProcessingUtil
@@ -129,7 +127,7 @@ public static class ImageFrameProcessingUtil
                         var transparentIndex = quantizer.GetPaletteIndex(transparentColor, 0, 0);
                         if (transparentIndex != -1)
                         {
-                            transparentColor = quantizedBuffer.Palette[transparentIndex];
+                            transparentColor = quantizedBuffer.GetPaletteColor(transparentIndex);
                         }
 
                         gifEncoder.SetNextFrameDuration(duration);

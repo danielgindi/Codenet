@@ -52,7 +52,7 @@ public class GammaCorrection : IImageFilter
         DirectAccessBitmap bmp,
         params object[] args)
     {
-        GammaValue gamma = null;
+        GammaValue? gamma = null;
         foreach (object arg in args)
         {
             if (arg is GammaValue)

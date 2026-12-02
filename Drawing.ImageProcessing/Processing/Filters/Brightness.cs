@@ -18,7 +18,7 @@ public class Brightness : IImageFilter
         DirectAccessBitmap bmp,
         params object[] args)
     {
-        Amount amount = null;
+        Amount? amount = null;
         foreach (object arg in args)
         {
             if (arg is Amount)

@@ -325,7 +325,7 @@ public class ConvolutionMatrix : IImageFilter
         DirectAccessBitmap bmp,
         params object[] args)
     {
-        MatrixBase kernel = null;
+        MatrixBase? kernel = null;
         Channel channels = Channel.None;
         AlphaWeighting alphaWeighting = AlphaWeighting.None;
 
@@ -333,7 +333,7 @@ public class ConvolutionMatrix : IImageFilter
         {
             if (arg is MatrixBase)
             {
-                kernel = arg as MatrixBase;
+                kernel = (MatrixBase)arg;
             }
             else if (arg is Channel)
             {
@@ -554,7 +554,8 @@ public class ConvolutionMatrix : IImageFilter
         }
 
         int[][] curChannel;
-        int[][] alphaChannel = null;
+        // Alpha offsets are needed both for alpha weighting and for un-premultiplying, so they are always computed
+        int[][] alphaChannel = CloneChannelArrayOffset(channelBase, 3);
         Channel curChannelId;
 
         List<int[][]> lstChannelsOffsets = new List<int[][]>();
@@ -574,15 +575,10 @@ public class ConvolutionMatrix : IImageFilter
             lstChannelIds.Add(Channel.Red);
             lstChannelsOffsets.Add(CloneChannelArrayOffset(channelBase, 2));
         }
-        if ((channels & Channel.Alpha) == Channel.Alpha
-            || alphaWeighting == AlphaWeighting.UseAlphaWeighting)
+        if ((channels & Channel.Alpha) == Channel.Alpha)
         {
-            alphaChannel = CloneChannelArrayOffset(channelBase, 3);
-            if ((channels & Channel.Alpha) == Channel.Alpha)
-            {
-                lstChannelsOffsets.Add(alphaChannel);
-                lstChannelIds.Add(Channel.Alpha);
-            }
+            lstChannelsOffsets.Add(alphaChannel);
+            lstChannelIds.Add(Channel.Alpha);
         }
         int[][][] channelsOffsets = lstChannelsOffsets.ToArray();
         Channel[] channelIds = lstChannelIds.ToArray();
@@ -741,7 +737,8 @@ public class ConvolutionMatrix : IImageFilter
         }
 
         int[][] curChannel;
-        int[][] alphaChannel = null;
+        // Alpha offsets are needed both for alpha weighting and for un-premultiplying, so they are always computed
+        int[][] alphaChannel = CloneChannelArrayOffset(channelBase, 3);
         Channel curChannelId;
 
         List<int[][]> lstChannelsOffsets = new List<int[][]>();
@@ -761,15 +758,10 @@ public class ConvolutionMatrix : IImageFilter
             lstChannelIds.Add(Channel.Red);
             lstChannelsOffsets.Add(CloneChannelArrayOffset(channelBase, 2));
         }
-        if ((channels & Channel.Alpha) == Channel.Alpha
-            || alphaWeighting == AlphaWeighting.UseAlphaWeighting)
+        if ((channels & Channel.Alpha) == Channel.Alpha)
         {
-            alphaChannel = CloneChannelArrayOffset(channelBase, 3);
-            if ((channels & Channel.Alpha) == Channel.Alpha)
-            {
-                lstChannelsOffsets.Add(alphaChannel);
-                lstChannelIds.Add(Channel.Alpha);
-            }
+            lstChannelsOffsets.Add(alphaChannel);
+            lstChannelIds.Add(Channel.Alpha);
         }
         int[][][] channelsOffsets = lstChannelsOffsets.ToArray();
         Channel[] channelIds = lstChannelIds.ToArray();

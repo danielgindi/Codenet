@@ -5,8 +5,6 @@ using Codenet.Drawing.Encoders;
 using Codenet.Drawing.Quantizers.Quantizers;
 using Codenet.Drawing.Quantizers.XiaolinWu;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.GdiPlus;
 
 public static class ImageSaveUtil

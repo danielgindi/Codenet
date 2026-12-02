@@ -24,7 +24,7 @@ public class Saturate : IImageFilter
         params object[] args)
     {
         FilterGrayScaleWeight mode = FilterGrayScaleWeight.Natural;
-        Amount amount = null;
+        Amount? amount = null;
 
         foreach (object arg in args)
         {

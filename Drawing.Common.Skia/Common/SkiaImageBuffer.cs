@@ -2,8 +2,6 @@
 using System.IO;
 using SkiaSharp;
 
-#nullable enable
-
 namespace Codenet.Drawing.Common;
 
 public class SkiaImageBuffer : ImageBuffer

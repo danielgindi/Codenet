@@ -12,7 +12,7 @@ public abstract class BaseColorDitherer : IColorDitherer
 {
     #region Fields
 
-    private IPathProvider pathProvider;
+    private IPathProvider? pathProvider;
 
     #endregion
 
@@ -26,27 +26,27 @@ public abstract class BaseColorDitherer : IColorDitherer
     /// <summary>
     /// Gets the source buffer.
     /// </summary>
-    protected ImageBuffer SourceBuffer { get; private set; }
+    protected ImageBuffer SourceBuffer { get; private set; } = null!; // assigned in Prepare()
 
     /// <summary>
     /// Gets the target buffer.
     /// </summary>
-    protected ImageBuffer TargetBuffer { get; private set; }
+    protected ImageBuffer TargetBuffer { get; private set; } = null!; // assigned in Prepare()
 
     /// <summary>
     /// Gets the quantizer.
     /// </summary>
-    protected IColorQuantizer Quantizer { get; private set; }
+    protected IColorQuantizer Quantizer { get; private set; } = null!; // assigned in Prepare()
 
     /// <summary>
     /// Cache: Access to already created coeficient matrix.
     /// </summary>
-    protected byte[,] CachedMatrix { get; private set; }
+    protected byte[,] CachedMatrix { get; private set; } = null!; // assigned in Prepare()
 
     /// <summary>
     /// Cache: Access to already created coeficient matrix with division performed.
     /// </summary>
-    protected float[,] CachedSummedMatrix { get; private set; }
+    protected float[,] CachedSummedMatrix { get; private set; } = null!; // assigned in Prepare()
 
     #endregion
 
@@ -199,7 +199,7 @@ public abstract class BaseColorDitherer : IColorDitherer
     /// Retrieves the path in which to traverse 
     /// </summary>
     /// <returns></returns>
-    public IList<System.Drawing.Point> GetPointPath()
+    public IList<System.Drawing.Point>? GetPointPath()
     {
         return null;
     }

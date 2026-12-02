@@ -1,0 +1,14 @@
+<Project>
+  <!-- Solution-wide settings, picked up automatically by every project under this folder -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    netstandard2.0 does not ship the nullable flow-analysis attributes (NotNullWhen, MaybeNull, etc.),
+    so each project compiles its own internal copy of them.
+  -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Shared\NullableAttributes.cs" Link="Properties\NullableAttributes.cs" Visible="false" />
+  </ItemGroup>
+</Project>

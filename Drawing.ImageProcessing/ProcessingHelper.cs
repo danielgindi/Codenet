@@ -9,7 +9,10 @@ namespace Codenet.Drawing.ImageProcessing;
 public static partial class ProcessingHelper
 {
     public delegate Image ProcessImageFrameDelegate(Image frame);
-    public delegate BaseColorQuantizer QuantizerRequestDelegate(Image frame);
+    /// <summary>
+    /// Supplies a quantizer for a frame; return <c>null</c> to use the default one.
+    /// </summary>
+    public delegate BaseColorQuantizer? QuantizerRequestDelegate(Image frame);
     
     public class EncodingOptions
     {
@@ -19,7 +22,7 @@ public static partial class ProcessingHelper
         }
 
         public float JpegQuality;
-        public QuantizerRequestDelegate QuantizerSupplier;
+        public QuantizerRequestDelegate? QuantizerSupplier;
     }
 
     /// <summary>
@@ -34,7 +37,7 @@ public static partial class ProcessingHelper
     public static bool ProcessImageFramesToFile(
         Image sourceImage,
         String destinationPath,
-        ImageFormat destinationFormat,
+        ImageFormat? destinationFormat,
         EncodingOptions encodingOptions,
         ProcessImageFrameDelegate processor)
     {
@@ -45,7 +48,7 @@ public static partial class ProcessingHelper
             encodingOptions: new ImageEncodingOptions
             {
                 Quality = encodingOptions.JpegQuality,
-                QuantizerSupplier = encodingOptions.QuantizerSupplier == null ? null : x => encodingOptions.QuantizerSupplier(x),
+                QuantizerSupplier = encodingOptions.QuantizerSupplier is { } supplier ? x => supplier(x) : null,
                 UseLibJpeg = true,
                 UseTempFile = true
             },

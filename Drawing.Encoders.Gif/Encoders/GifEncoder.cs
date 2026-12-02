@@ -22,12 +22,13 @@ public class GifEncoder : IDisposable
     private int _Repeat = -1;
     private int _Duration = 0;
     private bool _Started = false;
-    private FileStream _FileStream;
+    // Per-session state: set by Start()/AddFrame() and cleared by Finish()
+    private FileStream? _FileStream;
 
-    private ImageBuffer _FrameBuffer;
-    private byte[] _IndexedPixels;
+    private ImageBuffer? _FrameBuffer;
+    private byte[]? _IndexedPixels;
     private int _ColorDepth;
-    private byte[] _ColorTable;
+    private byte[]? _ColorTable;
     private int _ColorTableSize = 7;
     private int _DisposalCode = -1;
     private bool _CloseStreamWhenFinished = false;
@@ -80,19 +81,19 @@ public class GifEncoder : IDisposable
         set { _Started = value; }
     }
 
-    protected FileStream FileStream
+    protected FileStream? FileStream
     {
         get { return _FileStream; }
         set { _FileStream = value; }
     }
 
-    protected ImageBuffer FrameImage
+    protected ImageBuffer? FrameImage
     {
         get { return _FrameBuffer; }
         set { _FrameBuffer = value; }
     }
 
-    protected byte[] IndexedPixels
+    protected byte[]? IndexedPixels
     {
         get { return _IndexedPixels; }
         set { _IndexedPixels = value; }
@@ -104,10 +105,18 @@ public class GifEncoder : IDisposable
         set { _ColorDepth = value; }
     }
 
-    protected byte[] ColorTable
+    protected byte[]? ColorTable
     {
         get { return _ColorTable; }
         set { _ColorTable = value; }
+    }
+
+    /// <summary>
+    /// The output stream of the current session; throws if the encoder was not started.
+    /// </summary>
+    private FileStream Output
+    {
+        get { return _FileStream ?? throw new InvalidOperationException("The GIF encoder was not started."); }
     }
 
     protected int ColorTableSize
@@ -327,11 +336,11 @@ public class GifEncoder : IDisposable
         _Started = false;
         try
         {
-            _FileStream.WriteByte(0x3b); // gif trailer
-            _FileStream.Flush();
+            Output.WriteByte(0x3b); // gif trailer
+            Output.Flush();
             if (_CloseStreamWhenFinished)
             {
-                _FileStream.Close();
+                Output.Close();
             }
         }
         catch (IOException)
@@ -360,13 +369,13 @@ public class GifEncoder : IDisposable
     /// </summary>
     protected void AnalyzePixels()
     {
-        var sourceImageBuffer = _FrameBuffer;
+        var sourceImageBuffer = _FrameBuffer ?? throw new InvalidOperationException("No frame was added to analyze.");
         var pixelsSource = sourceImageBuffer;
-        ImageBuffer quantizedImageBuffer = null;
+        ImageBuffer? quantizedImageBuffer = null;
 
         try
         {
-            List<NeatColor> palette = null;
+            List<NeatColor>? palette = null;
             int transparentPixelX = -1, transparentPixelY = -1;
             var hasTransparentColor = _TransparentColor != Color.Empty && sourceImageBuffer.ScanForColor(
                 NeatColor.FromARGB(unchecked((UInt32)_TransparentColor.ToArgb())),
@@ -379,13 +388,14 @@ public class GifEncoder : IDisposable
             else
             {
                 var quantizer = new DistinctSelectionQuantizer();
-                quantizedImageBuffer = ImageBuffer.Allocate(_FrameBuffer.Width, _FrameBuffer.Height, PixelFormatUtility.GetFormatByColorCount(256));
+                quantizedImageBuffer = ImageBuffer.Allocate(sourceImageBuffer.Width, sourceImageBuffer.Height, PixelFormatUtility.GetFormatByColorCount(256));
                 sourceImageBuffer.Quantize(quantizedImageBuffer, quantizer, null, 256, 1);
-                palette = quantizedImageBuffer.Palette;
+                palette = quantizedImageBuffer.Palette
+                    ?? throw new InvalidOperationException("Quantization did not produce a palette.");
                 pixelsSource = quantizedImageBuffer;
             }
 
-            _IndexedPixels = new byte[_FrameBuffer.Width * _FrameBuffer.Height];
+            _IndexedPixels = new byte[sourceImageBuffer.Width * sourceImageBuffer.Height];
 
             _ColorTable = new byte[768];
             int j = 0;
@@ -444,9 +454,9 @@ public class GifEncoder : IDisposable
     /// </summary>
     protected void WriteGraphicCtrlExt()
     {
-        _FileStream.WriteByte(0x21); // extension introducer
-        _FileStream.WriteByte(0xf9); // GCE label
-        _FileStream.WriteByte(4); // data block size
+        Output.WriteByte(0x21); // extension introducer
+        Output.WriteByte(0xf9); // GCE label
+        Output.WriteByte(4); // data block size
         int transp, disp;
         if (_TransparentColor == Color.Empty)
         {
@@ -465,14 +475,14 @@ public class GifEncoder : IDisposable
         disp <<= 2;
 
         // packed fields
-        _FileStream.WriteByte(Convert.ToByte(0 | // 1:3 reserved
+        Output.WriteByte(Convert.ToByte(0 | // 1:3 reserved
             disp | // 4:6 disposal
             0 | // 7   user input - 0 = none
             transp)); // 8   transparency flag
 
         WriteShort(_Duration); // delay x 1/100 sec
-        _FileStream.WriteByte(Convert.ToByte(_TransparentColorIndex)); // transparent color index
-        _FileStream.WriteByte(0); // block terminator
+        Output.WriteByte(Convert.ToByte(_TransparentColorIndex)); // transparent color index
+        Output.WriteByte(0); // block terminator
     }
 
     /// <summary>
@@ -480,7 +490,7 @@ public class GifEncoder : IDisposable
     /// </summary>
     protected void WriteImageDesc()
     {
-        _FileStream.WriteByte(0x2c); // image separator
+        Output.WriteByte(0x2c); // image separator
         WriteShort(0); // image position x,y = 0,0
         WriteShort(0);
         WriteShort(_Width); // image size
@@ -489,12 +499,12 @@ public class GifEncoder : IDisposable
         if (_IsFirstFrame)
         {
             // no LCT  - GCT is used for first (or only) frame
-            _FileStream.WriteByte(0);
+            Output.WriteByte(0);
         }
         else
         {
             // specify normal LCT
-            _FileStream.WriteByte(Convert.ToByte(0x80 | // 1 local color table  1=yes
+            Output.WriteByte(Convert.ToByte(0x80 | // 1 local color table  1=yes
                 0 | // 2 interlace - 0=no
                 0 | // 3 sorted - 0=no
                 0 | // 4-5 reserved
@@ -511,13 +521,13 @@ public class GifEncoder : IDisposable
         WriteShort(_Width);
         WriteShort(_Height);
         // packed fields
-        _FileStream.WriteByte(Convert.ToByte(0x80 | // 1   : global color table flag = 1 (gct used)
+        Output.WriteByte(Convert.ToByte(0x80 | // 1   : global color table flag = 1 (gct used)
             0x70 | // 2-4 : color resolution = 7
             0x00 | // 5   : gct sort flag = 0
             _ColorTableSize)); // 6-8 : gct size
 
-        _FileStream.WriteByte(0); // background color index
-        _FileStream.WriteByte(0); // pixel aspect ratio - assume 1:1
+        Output.WriteByte(0); // background color index
+        Output.WriteByte(0); // pixel aspect ratio - assume 1:1
     }
 
     /// <summary>
@@ -526,14 +536,14 @@ public class GifEncoder : IDisposable
     /// </summary>
     protected void WriteNetscapeExt()
     {
-        _FileStream.WriteByte(0x21); // extension introducer
-        _FileStream.WriteByte(0xff); // app extension label
-        _FileStream.WriteByte(11); // block size
+        Output.WriteByte(0x21); // extension introducer
+        Output.WriteByte(0xff); // app extension label
+        Output.WriteByte(11); // block size
         WriteString("NETSCAPE2.0"); // app id + auth code
-        _FileStream.WriteByte(3); // sub-block size
-        _FileStream.WriteByte(1); // loop sub-block id
+        Output.WriteByte(3); // sub-block size
+        Output.WriteByte(1); // loop sub-block id
         WriteShort(_Repeat); // loop count (extra iterations, 0=repeat forever)
-        _FileStream.WriteByte(0); // block terminator
+        Output.WriteByte(0); // block terminator
     }
 
     /// <summary>
@@ -541,11 +551,12 @@ public class GifEncoder : IDisposable
     /// </summary>
     protected void WritePalette()
     {
-        _FileStream.Write(_ColorTable, 0, _ColorTable.Length);
-        int n = (3 * 256) - _ColorTable.Length;
+        var colorTable = _ColorTable ?? throw new InvalidOperationException("Pixels were not analyzed yet.");
+        Output.Write(colorTable, 0, colorTable.Length);
+        int n = (3 * 256) - colorTable.Length;
         for (int i = 0; i < n; i++)
         {
-            _FileStream.WriteByte(0);
+            Output.WriteByte(0);
         }
     }
 
@@ -554,8 +565,9 @@ public class GifEncoder : IDisposable
     /// </summary>
     protected void WritePixels()
     {
-        LZWEncoder encoder = new LZWEncoder(_Width, _Height, _IndexedPixels, _ColorDepth);
-        encoder.Encode(_FileStream);
+        var indexedPixels = _IndexedPixels ?? throw new InvalidOperationException("Pixels were not analyzed yet.");
+        LZWEncoder encoder = new LZWEncoder(_Width, _Height, indexedPixels, _ColorDepth);
+        encoder.Encode(Output);
     }
 
     #endregion
@@ -567,8 +579,8 @@ public class GifEncoder : IDisposable
     /// </summary>
     protected void WriteShort(int Value)
     {
-        _FileStream.WriteByte(Convert.ToByte(Value & 0xff));
-        _FileStream.WriteByte(Convert.ToByte((Value >> 8) & 0xff));
+        Output.WriteByte(Convert.ToByte(Value & 0xff));
+        Output.WriteByte(Convert.ToByte((Value >> 8) & 0xff));
     }
 
     /// <summary>
@@ -579,7 +591,7 @@ public class GifEncoder : IDisposable
         char[] chars = Value.ToCharArray();
         for (int i = 0; i < chars.Length; i++)
         {
-            _FileStream.WriteByte((byte)chars[i]);
+            Output.WriteByte((byte)chars[i]);
         }
     }
 

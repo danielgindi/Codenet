@@ -12,7 +12,7 @@ public abstract class BaseColorCacheQuantizer : BaseColorQuantizer
 {
     #region Fields
 
-    private IColorCache colorCache;
+    private IColorCache? colorCache;
 
     #endregion
 
@@ -55,7 +55,7 @@ public abstract class BaseColorCacheQuantizer : BaseColorQuantizer
     private IColorCache GetColorCache()
     {
         // if there is no cache, it attempts to create a default cache; integrated in the quantizer
-        IColorCache result = colorCache ?? (colorCache = OnCreateDefaultCache());
+        IColorCache? result = colorCache ?? (colorCache = OnCreateDefaultCache());
 
         // if the cache exists; or default one was created for these purposes.. use it
         if (result == null)
@@ -75,8 +75,8 @@ public abstract class BaseColorCacheQuantizer : BaseColorQuantizer
     /// <summary>
     /// Called when it is needed to create default cache (no cache is supplied from outside).
     /// </summary>
-    /// <returns></returns>
-    protected abstract IColorCache OnCreateDefaultCache();
+    /// <returns>The default cache, or <c>null</c> if the quantizer has none (a cache must then be supplied via <see cref="ChangeCacheProvider"/>)</returns>
+    protected abstract IColorCache? OnCreateDefaultCache();
 
     /// <summary>
     /// Redirection to retrieve palette to be cached, if palette is not available yet.

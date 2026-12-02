@@ -5,12 +5,12 @@ namespace Codenet.Drawing.ImageProcessing;
 
 public static partial class HistogramHelper
 {
-    public static FilterError CalculateHistogram(DirectAccessBitmap dab, FilterColorChannel channel, out int[] values)
+    public static FilterError CalculateHistogram(DirectAccessBitmap dab, FilterColorChannel channel, out int[]? values)
     {
         return CalculateHistogram(dab, channel, out values, FilterGrayScaleWeight.None);
     }
 
-    public static FilterError CalculateHistogram(DirectAccessBitmap dab, FilterColorChannel channel, out int[] values, FilterGrayScaleWeight grayMultiplier)
+    public static FilterError CalculateHistogram(DirectAccessBitmap dab, FilterColorChannel channel, out int[]? values, FilterGrayScaleWeight grayMultiplier)
     {
         values = null;
 
@@ -173,7 +173,7 @@ public static partial class HistogramHelper
         return FilterError.OK;
     }
 
-    public static FilterError CalculateHistogram(DirectAccessBitmap dab, out int[] valuesR, out int[] valuesG, out int[] valuesB)
+    public static FilterError CalculateHistogram(DirectAccessBitmap dab, out int[]? valuesR, out int[]? valuesG, out int[]? valuesB)
     {
         valuesR = valuesG = valuesB = null;
         if (dab == null) return FilterError.InvalidArgument;

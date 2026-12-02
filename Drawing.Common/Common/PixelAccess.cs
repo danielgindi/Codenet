@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Codenet.Drawing.Common.Helpers.Pixels;
 using Codenet.Drawing.Common.Helpers.Pixels.Indexed;
@@ -121,6 +122,7 @@ public class PixelAccess : IDisposable
         Initialize();
     }
 
+    [MemberNotNull(nameof(pixelType), nameof(pixelData))]
     private void Initialize()
     {
         // creates pixel data

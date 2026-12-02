@@ -63,10 +63,10 @@ public class EqualizeHistogram : IImageFilter
     {
         FilterColorChannel channels = FilterColorChannel.None;
         FilterGrayScaleWeight grayMultiplier = FilterGrayScaleWeight.None;
-        int[] histogramR = null;
-        int[] histogramG = null;
-        int[] histogramB = null;
-        int[] histogramGrey = null;
+        int[]? histogramR = null;
+        int[]? histogramG = null;
+        int[]? histogramB = null;
+        int[]? histogramGrey = null;
         foreach (object arg in args)
         {
             if (arg is HistogramParam)
@@ -152,7 +152,7 @@ public class EqualizeHistogram : IImageFilter
         }
     }
 
-    private FilterError CalculateHistogramsIfNeeded(DirectAccessBitmap dab, FilterColorChannel channels, ref int[] R, ref int[] G, ref int [] B)
+    private FilterError CalculateHistogramsIfNeeded(DirectAccessBitmap dab, FilterColorChannel channels, ref int[]? R, ref int[]? G, ref int[]? B)
     {
         FilterColorChannel channelsToRetrieve = FilterColorChannel.None;
         if ((channels & FilterColorChannel.Red) == FilterColorChannel.Red && R == null)
@@ -230,7 +230,7 @@ public class EqualizeHistogram : IImageFilter
         return lowest;
     }
     
-    public FilterError ProcessImageRgba(DirectAccessBitmap bmp, int pixelLength, FilterColorChannel channels, int[] histR, int[] histG, int[] histB)
+    public FilterError ProcessImageRgba(DirectAccessBitmap bmp, int pixelLength, FilterColorChannel channels, int[]? histR, int[]? histG, int[]? histB)
     {
         if (channels == FilterColorChannel.None) channels = FilterColorChannel.RGB;
         FilterError err = CalculateHistogramsIfNeeded(bmp, channels, ref histR, ref histG, ref histB);
@@ -246,7 +246,7 @@ public class EqualizeHistogram : IImageFilter
         int x, y;
 
         int numberOfPixels = cx*cy;
-        int[] cdfR = null, cdfG = null, cdfB = null;
+        int[]? cdfR = null, cdfG = null, cdfB = null;
         int cdfminR = 0, cdfminG = 0, cdfminB = 0;
         if (histR != null)
         {
@@ -277,21 +277,21 @@ public class EqualizeHistogram : IImageFilter
 
             for (x = bmp.StartX; x < endX; x++)
             {
-                if (histR != null)
+                if (cdfR != null)
                 {
                     curPos = pos + 2;
                     data[curPos] =
                         (byte)Math.Round(
                         (double)(((cdfR[data[curPos]] - cdfminR) / numberOfPixelsR) * 255));
                 }
-                if (histG != null)
+                if (cdfG != null)
                 {
                     curPos = pos + 1;
                     data[curPos] =
                         (byte)Math.Round(
                         (double)(((cdfG[data[curPos]] - cdfminG) / numberOfPixelsG) * 255));
                 }
-                if (histB != null)
+                if (cdfB != null)
                 {
                     curPos = pos;
                     data[curPos] =
@@ -306,7 +306,7 @@ public class EqualizeHistogram : IImageFilter
         return FilterError.OK;
     }
 
-    public FilterError ProcessImage32prgba(DirectAccessBitmap bmp, FilterColorChannel channels, int[] histR, int[] histG, int[] histB)
+    public FilterError ProcessImage32prgba(DirectAccessBitmap bmp, FilterColorChannel channels, int[]? histR, int[]? histG, int[]? histB)
     {
         if (channels == FilterColorChannel.None) channels = FilterColorChannel.RGB;
         FilterError err = CalculateHistogramsIfNeeded(bmp, channels, ref histR, ref histG, ref histB);
@@ -323,7 +323,7 @@ public class EqualizeHistogram : IImageFilter
         float preAlpha;
 
         int numberOfPixels = cx * cy;
-        int[] cdfR = null, cdfG = null, cdfB = null;
+        int[]? cdfR = null, cdfG = null, cdfB = null;
         int cdfminR = 0, cdfminG = 0, cdfminB = 0;
         if (histR != null)
         {
@@ -351,7 +351,7 @@ public class EqualizeHistogram : IImageFilter
 
             for (x = bmp.StartX; x < endX; x++)
             {
-                if (histR != null)
+                if (cdfR != null)
                 {
                     preAlpha = (float)data[pos + 3];
                     if (preAlpha > 0) preAlpha = preAlpha / 255f;
@@ -361,7 +361,7 @@ public class EqualizeHistogram : IImageFilter
                         (double)(((cdfR[(byte)(data[curPos] / preAlpha)] - cdfminR) / numberOfPixelsR) * 255))
                         * preAlpha);
                 }
-                if (histG != null)
+                if (cdfG != null)
                 {
                     preAlpha = (float)data[pos + 3];
                     if (preAlpha > 0) preAlpha = preAlpha / 255f;
@@ -371,7 +371,7 @@ public class EqualizeHistogram : IImageFilter
                         (double)(((cdfG[(byte)(data[curPos] / preAlpha)] - cdfminG) / numberOfPixelsG) * 255))
                         * preAlpha);
                 }
-                if (histB != null)
+                if (cdfB != null)
                 {
                     preAlpha = (float)data[pos + 3];
                     if (preAlpha > 0) preAlpha = preAlpha / 255f;
@@ -389,12 +389,12 @@ public class EqualizeHistogram : IImageFilter
         return FilterError.OK;
     }
     
-    public FilterError ProcessImageRgba(DirectAccessBitmap bmp, int pixelLength, int[] histGrey, FilterGrayScaleWeight grayMultiplier)
+    public FilterError ProcessImageRgba(DirectAccessBitmap bmp, int pixelLength, int[]? histGrey, FilterGrayScaleWeight grayMultiplier)
     {
         if (histGrey == null)
         {
             FilterError err = HistogramHelper.CalculateHistogram(bmp, FilterColorChannel.Gray, out histGrey, grayMultiplier);
-            if (err != FilterError.OK) return err;
+            if (err != FilterError.OK || histGrey == null) return err;
         }
 
         int cx = bmp.Width;
@@ -482,12 +482,12 @@ public class EqualizeHistogram : IImageFilter
         return FilterError.OK;
     }
     
-    public FilterError ProcessImage32prgba(DirectAccessBitmap bmp, int[] histGrey, FilterGrayScaleWeight grayMultiplier)
+    public FilterError ProcessImage32prgba(DirectAccessBitmap bmp, int[]? histGrey, FilterGrayScaleWeight grayMultiplier)
     {
         if (histGrey == null)
         {
             FilterError err = HistogramHelper.CalculateHistogram(bmp, FilterColorChannel.Gray, out histGrey, grayMultiplier);
-            if (err != FilterError.OK) return err;
+            if (err != FilterError.OK || histGrey == null) return err;
         }
 
         int cx = bmp.Width;

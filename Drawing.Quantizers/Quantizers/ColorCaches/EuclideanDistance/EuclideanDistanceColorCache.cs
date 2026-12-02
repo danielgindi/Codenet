@@ -12,7 +12,7 @@ public class EuclideanDistanceColorCache : BaseColorCache
 {
     #region Fields
 
-    private IList<NeatColor> palette;
+    private IList<NeatColor> palette = Array.Empty<NeatColor>(); // replaced by OnCachePalette()
 
     #endregion
 

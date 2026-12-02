@@ -34,8 +34,9 @@ public class PopularityQuantizer : BaseColorCacheQuantizer
 {
     #region Fields
 
-    private List<NeatColor> palette;
-    private ConcurrentDictionary<Int32, PopularityColorSlot> colorMap;
+    // Per-run state: assigned when the quantizer is prepared, and only used between Prepare() and Finish()
+    private List<NeatColor> palette = null!;
+    private ConcurrentDictionary<Int32, PopularityColorSlot> colorMap = null!;
 
     #endregion
 

@@ -5,8 +5,6 @@ using System.Drawing.Drawing2D;
 using System.Diagnostics;
 using Codenet.Drawing.Common;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.GdiPlus;
 
 public static class ImageThumbnailUtil

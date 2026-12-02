@@ -26,7 +26,7 @@ public abstract class BaseColorQuantizer : IColorQuantizer
 
     private bool paletteFound;
     private long uniqueColorIndex;
-    private IPathProvider pathProvider;
+    private IPathProvider? pathProvider;
     protected readonly ConcurrentDictionary<uint, short> UniqueColors;
 
     #endregion
@@ -111,8 +111,9 @@ public abstract class BaseColorQuantizer : IColorQuantizer
 
     /// <summary>
     /// Called when quantized palette is needed.
+    /// The base implementation returns <c>null</c> when it cannot shortcut the quantization; descendants then build the palette.
     /// </summary>
-    protected virtual List<NeatColor> OnGetPalette(int colorCount)
+    protected virtual List<NeatColor>? OnGetPalette(int colorCount)
     {
         // early optimalization, in case the color count is lower than total unique color count
         if (UniqueColors.Count > 0 && colorCount >= UniqueColors.Count)
@@ -223,7 +224,8 @@ public abstract class BaseColorQuantizer : IColorQuantizer
     /// </summary>
     public List<NeatColor> GetPalette(int colorCount)
     {
-        return OnGetPalette(colorCount);
+        return OnGetPalette(colorCount)
+            ?? throw new InvalidOperationException($"{GetType().Name} did not produce a palette.");
     }
 
     /// <summary>

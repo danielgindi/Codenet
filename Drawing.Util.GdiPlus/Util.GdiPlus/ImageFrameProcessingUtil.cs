@@ -10,12 +10,19 @@ using Codenet.Drawing.Quantizers.XiaolinWu;
 using Codenet.Drawing.Quantizers.Helpers;
 using Codenet.IO;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.GdiPlus;
 
 public static class ImageFrameProcessingUtil
 {
+    /// <summary>
+    /// Reads the raw value of an image property; throws if the image does not carry it.
+    /// </summary>
+    private static byte[] GetPropertyValue(Image image, ExifPropertyTag tag)
+    {
+        return image.GetPropertyItem((int)tag)?.Value
+            ?? throw new ArgumentException($"The image does not contain the '{tag}' property.");
+    }
+
     public delegate Image? ProcessImageFrameDelegate(Image frame, ImageFormat destinationFormat);
 
     /// <summary>
@@ -87,8 +94,8 @@ public static class ImageFrameProcessingUtil
                  !encodingOptions.ConvertToSingleFrame)
             {
                 int frameCount = sourceImage.GetFrameCount(FrameDimension.Time);
-                byte[] durationBytes = sourceImage.GetPropertyItem((int)ExifPropertyTag.PropertyTagFrameDelay).Value;
-                Int16 loopCount = BitConverter.ToInt16(sourceImage.GetPropertyItem((int)ExifPropertyTag.PropertyTagLoopCount).Value, 0);
+                byte[] durationBytes = GetPropertyValue(sourceImage, ExifPropertyTag.PropertyTagFrameDelay);
+                Int16 loopCount = BitConverter.ToInt16(GetPropertyValue(sourceImage, ExifPropertyTag.PropertyTagLoopCount), 0);
 
                 GifEncoder gifEncoder = new GifEncoder();
                 try
@@ -103,11 +110,11 @@ public static class ImageFrameProcessingUtil
                 gifEncoder.SetSize(sourceImage.Width, sourceImage.Height);
                 gifEncoder.SetRepeat(loopCount);
 
-                byte[] pallette = sourceImage.GetPropertyItem((int)ExifPropertyTag.PropertyTagGlobalPalette).Value;
+                byte[] pallette = GetPropertyValue(sourceImage, ExifPropertyTag.PropertyTagGlobalPalette);
                 Color transparentColor = Color.Transparent;
                 try
                 {
-                    var transparentColorIndex = sourceImage.GetPropertyItem((int)ExifPropertyTag.PropertyTagIndexTransparent).Value[0];
+                    var transparentColorIndex = GetPropertyValue(sourceImage, ExifPropertyTag.PropertyTagIndexTransparent)[0];
                     transparentColor = Color.FromArgb(pallette[transparentColorIndex * 3], pallette[transparentColorIndex * 3 + 1], pallette[transparentColorIndex * 3 + 2]);
                 }
                 catch { }
@@ -132,7 +139,7 @@ public static class ImageFrameProcessingUtil
                     var transparentIndex = quantizer.GetPaletteIndex(NeatColor.FromARGB(unchecked((UInt32)transparentColor.ToArgb())), 0, 0);
                     if (transparentIndex != -1)
                     {
-                        transparentColor = Color.FromArgb(unchecked((int)quantizedBuffer.Palette[transparentIndex].ARGB));
+                        transparentColor = Color.FromArgb(unchecked((int)quantizedBuffer.GetPaletteColor(transparentIndex).ARGB));
                     }
                     
                     gifEncoder.SetNextFrameDuration(duration * 10);

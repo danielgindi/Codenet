@@ -4,7 +4,7 @@ namespace Codenet.Text;
 
 public static class StringHelper
 {
-    public static string CutByWords(string input, int maxChars, string suffixWhenCut = null)
+    public static string CutByWords(string input, int maxChars, string? suffixWhenCut = null)
     {
         string text = input;
 

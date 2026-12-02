@@ -50,10 +50,11 @@ public class NeuralColorQuantizer : BaseColorQuantizer
     private readonly FastRandom random;
     private readonly ConcurrentDictionary<Int32, Boolean> uniqueColors;
 
-    private Int32[] bias;
-    private Int32[] frequency;
-    private Int32[] networkIndexLookup;
-    private Int32[] radiusPower;
+    // Per-run state: assigned when the quantizer is prepared, and only used between Prepare() and Finish()
+    private Int32[] bias = null!;
+    private Int32[] frequency = null!;
+    private Int32[] networkIndexLookup = null!;
+    private Int32[] radiusPower = null!;
     
     private Byte quality;
     private Int32 delta;
@@ -61,7 +62,7 @@ public class NeuralColorQuantizer : BaseColorQuantizer
     private Int32 alpha;
     private Int32 initialRadius;
     private Int32 alphaDecrease;
-    private Int32[][] network;
+    private Int32[][] network = null!;
 
     #endregion
 
@@ -522,7 +523,7 @@ public class NeuralColorQuantizer : BaseColorQuantizer
         frequency = new Int32[NetworkSize];
         networkIndexLookup = new Int32[256];
         radiusPower = new Int32[DefaultRadius];
-        network = null;
+        network = null!;
     }
 
     #endregion

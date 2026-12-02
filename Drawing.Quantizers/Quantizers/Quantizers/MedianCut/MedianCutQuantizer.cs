@@ -31,7 +31,8 @@ public class MedianCutQuantizer : BaseColorCacheQuantizer
 {
     #region Fields
 
-    private ConcurrentBag<MedianCutCube> cubeList;
+    // Per-run state: assigned when the quantizer is prepared, and only used between Prepare() and Finish()
+    private ConcurrentBag<MedianCutCube> cubeList = null!;
 
     #endregion
 
@@ -100,7 +101,7 @@ public class MedianCutQuantizer : BaseColorCacheQuantizer
     /// <summary>
     /// See <see cref="BaseColorCacheQuantizer.OnCreateDefaultCache"/> for more details.
     /// </summary>
-    protected override IColorCache OnCreateDefaultCache()
+    protected override IColorCache? OnCreateDefaultCache()
     {
         // use native median cut palette index method; if there's no 
         return null;

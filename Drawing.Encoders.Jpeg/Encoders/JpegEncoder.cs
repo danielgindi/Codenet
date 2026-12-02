@@ -128,7 +128,7 @@ public static class JpegEncoder
     /// <param name="optimize">Optimize Huffman table?</param>
     /// <param name="progress">Progress tracker</param>
     /// <returns>true if successful</returns>
-    public static bool OptimizeJpeg(string inPath, string outPath, bool progressive = true, bool optimize = true, ProgressDelegate progress = null)
+    public static bool OptimizeJpeg(string inPath, string outPath, bool progressive = true, bool optimize = true, ProgressDelegate? progress = null)
     {
         var errorManagerIn = new LibJpegErrorHandler();
         var errorManagerOut = new LibJpegErrorHandler();
@@ -147,7 +147,7 @@ public static class JpegEncoder
             jpegOut.Progress = jpegProgress;
         }
 
-        string tmpPath = null;
+        string? tmpPath = null;
         bool success = false;
 
         try

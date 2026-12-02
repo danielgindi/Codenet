@@ -4,8 +4,6 @@ using System.Diagnostics;
 using SkiaSharp;
 using Codenet.Drawing.Common;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.Skia;
 
 public static class ImageThumbnailUtil

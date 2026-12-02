@@ -49,7 +49,7 @@ public class Pixellate : IImageFilter
         DirectAccessBitmap bmp,
         params object[] args)
     {
-        BlockSize blockSize = null;
+        BlockSize? blockSize = null;
         Mode mode = Mode.TopLeftPixel;
         foreach (object arg in args)
         {

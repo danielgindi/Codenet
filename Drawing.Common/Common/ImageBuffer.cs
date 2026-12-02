@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Codenet.Drawing.Common.Extensions;
@@ -48,9 +49,12 @@ public class ImageBuffer : IDisposable
 
     #region Calculated properties
 
-    private List<NeatColor> _palette;
+    private List<NeatColor>? _palette;
 
-    public List<NeatColor> Palette
+    /// <summary>
+    /// The palette of an indexed image, or <c>null</c> when none was assigned (always <c>null</c> for non-indexed images).
+    /// </summary>
+    public List<NeatColor>? Palette
     {
         get
         {
@@ -63,7 +67,15 @@ public class ImageBuffer : IDisposable
         }
     }
 
-    public event EventHandler OnPaletteChange;
+    public event EventHandler? OnPaletteChange;
+
+    /// <summary>
+    /// The palette, for code paths that only run on indexed images and therefore require one.
+    /// </summary>
+    private List<NeatColor> RequiredPalette
+    {
+        get { return _palette ?? throw new InvalidOperationException("This indexed image buffer has no palette assigned."); }
+    }
 
     #endregion
 
@@ -126,6 +138,7 @@ public class ImageBuffer : IDisposable
 
     #region Maintenance methods
 
+    [MemberNotNull(nameof(fastBitX), nameof(fastByteX), nameof(fastY))]
     private void Precalculate()
     {
         fastBitX = new int[Width];
@@ -187,7 +200,7 @@ public class ImageBuffer : IDisposable
 
     #region Pixel read methods
 
-    public void ReadPixel(PixelAccess pixel, byte[] buffer = null)
+    public void ReadPixel(PixelAccess pixel, byte[]? buffer = null)
     {
         // determines pixel offset at [x, y]
         int offset = fastByteX[pixel.X] + fastY[pixel.Y];
@@ -239,7 +252,7 @@ public class ImageBuffer : IDisposable
         return result;
     }
 
-    public int ReadIndexUsingPixel(PixelAccess pixel, byte[] buffer = null)
+    public int ReadIndexUsingPixel(PixelAccess pixel, byte[]? buffer = null)
     {
         // reads the pixel from bitmap/buffer
         ReadPixel(pixel, buffer);
@@ -248,7 +261,7 @@ public class ImageBuffer : IDisposable
         return GetIndexFromPixel(pixel);
     }
 
-    public NeatColor ReadColorUsingPixel(PixelAccess pixel, byte[] buffer = null)
+    public NeatColor ReadColorUsingPixel(PixelAccess pixel, byte[]? buffer = null)
     {
         // reads the pixel from bitmap/buffer
         ReadPixel(pixel, buffer);
@@ -257,7 +270,7 @@ public class ImageBuffer : IDisposable
         return GetColorFromPixel(pixel);
     }
 
-    public int ReadIndexUsingPixelFrom(PixelAccess pixel, int x, int y, byte[] buffer = null)
+    public int ReadIndexUsingPixelFrom(PixelAccess pixel, int x, int y, byte[]? buffer = null)
     {
         // redirects pixel -> [x, y]
         pixel.Set(x, y);
@@ -266,7 +279,7 @@ public class ImageBuffer : IDisposable
         return ReadIndexUsingPixel(pixel, buffer);
     }
 
-    public NeatColor ReadColorUsingPixelFrom(PixelAccess pixel, int x, int y, byte[] buffer = null)
+    public NeatColor ReadColorUsingPixelFrom(PixelAccess pixel, int x, int y, byte[]? buffer = null)
     {
         // redirects pixel -> [x, y]
         pixel.Set(x, y);
@@ -279,7 +292,7 @@ public class ImageBuffer : IDisposable
 
     #region Pixel write methods
 
-    private void WritePixel(PixelAccess pixel, byte[] buffer = null)
+    private void WritePixel(PixelAccess pixel, byte[]? buffer = null)
     {
         // determines pixel offset at [x, y]
         int offset = fastByteX[pixel.X] + fastY[pixel.Y];
@@ -295,7 +308,7 @@ public class ImageBuffer : IDisposable
         }
     }
 
-    public void SetIndexToPixel(PixelAccess pixel, int index, byte[] buffer = null)
+    public void SetIndexToPixel(PixelAccess pixel, int index, byte[]? buffer = null)
     {
         // determines whether the format is indexed
         if (IsIndexed)
@@ -308,7 +321,7 @@ public class ImageBuffer : IDisposable
         }
     }
 
-    public void SetColorToPixel(PixelAccess pixel, NeatColor color, IColorQuantizer quantizer)
+    public void SetColorToPixel(PixelAccess pixel, NeatColor color, IColorQuantizer? quantizer)
     {
         // determines whether the format is indexed
         if (pixel.IsIndexed)
@@ -330,7 +343,7 @@ public class ImageBuffer : IDisposable
         }
     }
 
-    public void WriteIndexUsingPixel(PixelAccess pixel, int index, byte[] buffer = null)
+    public void WriteIndexUsingPixel(PixelAccess pixel, int index, byte[]? buffer = null)
     {
         // sets index to pixel (pixel's index is updated)
         SetIndexToPixel(pixel, index, buffer);
@@ -339,7 +352,7 @@ public class ImageBuffer : IDisposable
         WritePixel(pixel, buffer);
     }
 
-    public void WriteColorUsingPixel(PixelAccess pixel, NeatColor color, IColorQuantizer quantizer, byte[] buffer = null)
+    public void WriteColorUsingPixel(PixelAccess pixel, NeatColor color, IColorQuantizer quantizer, byte[]? buffer = null)
     {
         // sets color to pixel (pixel is updated with color)
         SetColorToPixel(pixel, color, quantizer);
@@ -348,7 +361,7 @@ public class ImageBuffer : IDisposable
         WritePixel(pixel, buffer);
     }
 
-    public void WriteIndexUsingPixelAt(PixelAccess pixel, int x, int y, int index, byte[] buffer = null)
+    public void WriteIndexUsingPixelAt(PixelAccess pixel, int x, int y, int index, byte[]? buffer = null)
     {
         // redirects pixel -> [x, y]
         pixel.Set(x, y);
@@ -357,7 +370,7 @@ public class ImageBuffer : IDisposable
         WriteIndexUsingPixel(pixel, index, buffer);
     }
 
-    public void WriteColorUsingPixelAt(PixelAccess pixel, int x, int y, NeatColor color, IColorQuantizer quantizer, byte[] buffer = null)
+    public void WriteColorUsingPixelAt(PixelAccess pixel, int x, int y, NeatColor color, IColorQuantizer quantizer, byte[]? buffer = null)
     {
         // redirects pixel -> [x, y]
         pixel.Set(x, y);
@@ -370,7 +383,7 @@ public class ImageBuffer : IDisposable
 
     #region Generic methods
 
-    private static void CheckNull(object argument, string argumentName)
+    private static void CheckNull([NotNull] object? argument, string argumentName)
     {
         if (argument == null)
         {
@@ -579,7 +592,7 @@ public class ImageBuffer : IDisposable
 
         if (IsIndexed)
         {
-            NeatColor[] paletteArray = Palette.ToArray();
+            NeatColor[] paletteArray = RequiredPalette.ToArray();
             if (Array.IndexOf(paletteArray, ColorToFind) < 0) return false;
             var canRead = CanRead;
 
@@ -638,7 +651,7 @@ public class ImageBuffer : IDisposable
 
         if (IsIndexed)
         {
-            List<NeatColor> palette = Palette;
+            List<NeatColor> palette = RequiredPalette;
 
             int dr, dg, db, d, minpos = -1, index = 0;
             foreach (NeatColor c in palette)
@@ -695,7 +708,7 @@ public class ImageBuffer : IDisposable
         {
             PixelAccess pixel = new PixelAccess(this);
 
-            List<NeatColor> palette = Palette;
+            List<NeatColor> palette = RequiredPalette;
             bool[] used = new bool[palette.Count];
             var canRead = CanRead;
 
@@ -751,7 +764,7 @@ public class ImageBuffer : IDisposable
         Quantize(target, quantizer, null, colorCount, parallelTaskCount);
     }
 
-    public void Quantize(ImageBuffer target, IColorQuantizer quantizer, IColorDitherer ditherer, int colorCount, int parallelTaskCount = 4)
+    public void Quantize(ImageBuffer target, IColorQuantizer quantizer, IColorDitherer? ditherer, int colorCount, int parallelTaskCount = 4)
     {
         // checks parameters
         CheckNull(target, "target");
@@ -765,7 +778,7 @@ public class ImageBuffer : IDisposable
         bool isTargetIndexed = target.PixelFormat.IsIndexed();
 
         // step 1 - prepares the palettes
-        List<NeatColor> targetPalette = isTargetIndexed ? SynthetizePalette(quantizer, colorCount, parallelTaskCount) : null;
+        List<NeatColor>? targetPalette = isTargetIndexed ? SynthetizePalette(quantizer, colorCount, parallelTaskCount) : null;
 
         // step 2 - updates the bitmap palette
         target.Palette = targetPalette;
@@ -875,7 +888,8 @@ public class ImageBuffer : IDisposable
 
     #region Change pixel format methods
 
-    public void ChangeFormat(ImageBuffer target, IColorQuantizer quantizer, int parallelTaskCount = 4)
+    // The quantizer is only required when the target format is indexed
+    public void ChangeFormat(ImageBuffer target, IColorQuantizer? quantizer, int parallelTaskCount = 4)
     {
         // checks parameters
         CheckNull(target, "target");
@@ -887,12 +901,12 @@ public class ImageBuffer : IDisposable
         bool isSourceDeepColor = PixelFormat.IsDeepColor();
         bool isTargetDeepColor = target.PixelFormat.IsDeepColor();
 
-        if (isTargetIndexed)
-            CheckNull(quantizer, "quantizer");
-
         // step 1 to 3 - prepares the palettes
         if (isTargetIndexed)
+        {
+            CheckNull(quantizer, "quantizer");
             SynthetizePalette(quantizer, target.PixelFormat.GetColorCount(), parallelTaskCount);
+        }
 
         // prepares the quantization function
         TransformPixelFunction changeFormat = (sourcePixel, targetPixel) =>
@@ -1008,7 +1022,7 @@ public class ImageBuffer : IDisposable
 
     public NeatColor GetPaletteColor(int paletteIndex)
     {
-        return Palette[paletteIndex];
+        return RequiredPalette[paletteIndex];
     }
 
     #endregion

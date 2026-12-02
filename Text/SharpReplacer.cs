@@ -1,13 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace Codenet.Text;
 
 public static class SharpReplacer
 {
-    public delegate string SharpCodeValueDelegate(string code);
+    /// <summary>
+    /// Supplies the replacement value for a code, or <c>null</c> if the code is unknown.
+    /// </summary>
+    public delegate string? SharpCodeValueDelegate(string code);
 
     /// <summary>
     /// Replaces codes in the strings with the values from the dictionary.
@@ -19,11 +23,12 @@ public static class SharpReplacer
     /// <param name="keyValueMap">Dictionary of the code->value mappings</param>
     /// <param name="preserveNotFoundValues">Dictionary of the code->value mappings</param>
     /// <returns>Processed data after replacing the sharps with the corresponding values</returns>
-    public static string ReplaceSharps(string input, Dictionary<string, string> keyValueMap, bool preserveNotFoundValues = true)
+    [return: NotNullIfNotNull("input")]
+    public static string? ReplaceSharps(string? input, Dictionary<string, string> keyValueMap, bool preserveNotFoundValues = true)
     {
         if (input == null || input.Length == 0) return input;
 
-        return ReplaceSharps(input, key => { string value = null; keyValueMap.TryGetValue(key, out value); return value; }, preserveNotFoundValues);
+        return ReplaceSharps(input, key => { string? value = null; keyValueMap.TryGetValue(key, out value); return value; }, preserveNotFoundValues);
     }
 
     /// <summary>
@@ -36,7 +41,8 @@ public static class SharpReplacer
     /// <param name="supplier">Supplier of values for specific codes</param>
     /// <param name="preserveNotFoundValues">Dictionary of the code->value mappings</param>
     /// <returns>Processed data after replacing the sharps with the corresponding values</returns>
-    public static string ReplaceSharps(string input, SharpCodeValueDelegate supplier, bool preserveNotFoundValues = true)
+    [return: NotNullIfNotNull("input")]
+    public static string? ReplaceSharps(string? input, SharpCodeValueDelegate? supplier, bool preserveNotFoundValues = true)
     {
         if (input == null || input.Length == 0) return input;
 
@@ -60,7 +66,7 @@ public static class SharpReplacer
                 }
                 else
                 {
-                    string value = null;
+                    string? value = null;
                     if (j - firstSharp > 1)
                     {
                         if (supplier != null)

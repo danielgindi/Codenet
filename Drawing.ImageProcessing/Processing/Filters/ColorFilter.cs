@@ -55,7 +55,7 @@ public class ColorFilter : IImageFilter
         DirectAccessBitmap bmp,
         params object[] args)
     {
-        ColorFilterValue filter = null;
+        ColorFilterValue? filter = null;
         foreach (object arg in args)
         {
             if (arg is ColorFilterValue)

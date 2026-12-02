@@ -2,7 +2,7 @@
 
 public class CropAnchor
 {
-    public static readonly CropAnchor None = null;
+    public static readonly CropAnchor? None = null;
     public static readonly CropAnchor Top = new CropAnchor(0.5f, 0.0f);
     public static readonly CropAnchor Right = new CropAnchor(1f, 0.5f);
     public static readonly CropAnchor Bottom = new CropAnchor(0.5f, 1.0f);

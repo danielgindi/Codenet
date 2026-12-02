@@ -1,7 +1,5 @@
 ﻿using SkiaSharp;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.Skia;
 
 public static class SKBitmapExifExtensions

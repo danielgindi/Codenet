@@ -37,7 +37,7 @@ public class Emboss : ConvolutionMatrix
         {
             if (arg is Amount)
             {
-                amount = arg as Amount;
+                amount = (Amount)arg;
             }
             else if (arg is FilterColorChannel)
             {

@@ -37,13 +37,14 @@ public class ExactColorReplace : IImageFilter
         DirectAccessBitmap bmp,
         params object[] args)
     {
-        SourceColor clrSource = null;
-        DestColor clrDest = null;
+        SourceColor? clrSource = null;
+        DestColor? clrDest = null;
         foreach (object arg in args)
         {
-            if (arg is SourceColor) clrSource = arg as SourceColor;
-            else if (arg is DestColor) clrDest = arg as DestColor;
+            if (arg is SourceColor) clrSource = (SourceColor)arg;
+            else if (arg is DestColor) clrDest = (DestColor)arg;
         }
+        if (clrSource == null || clrDest == null) return FilterError.MissingArgument;
         switch (bmp.Bitmap.PixelFormat)
         {
             case PixelFormat.Format24bppRgb:

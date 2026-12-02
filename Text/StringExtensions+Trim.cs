@@ -2,7 +2,7 @@
 
 public static partial class StringExtensions
 {
-    public static string TrimToNull(this string value)
+    public static string? TrimToNull(this string? value)
     {
         if (value == null) return null;
 
@@ -14,7 +14,7 @@ public static partial class StringExtensions
         return value;
     }
 
-    public static string TrimToEmailOrNull(this string value)
+    public static string? TrimToEmailOrNull(this string? value)
     {
         if (value == null) return null;
 

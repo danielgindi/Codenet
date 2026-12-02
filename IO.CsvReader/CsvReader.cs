@@ -7,8 +7,8 @@ namespace Codenet.IO;
 
 public class CsvReader : IDisposable
 {
-    private StreamReader StreamReader = null;
-    private Stream _Stream = null;
+    private StreamReader? StreamReader = null;
+    private Stream? _Stream = null;
     private bool _MultilineSupport = true;
     private bool _LastLineEndCR = false;
     private SeparatorTypeOptions _SeparatorType = SeparatorTypeOptions.Auto;
@@ -50,7 +50,10 @@ public class CsvReader : IDisposable
         // Now clean up Native Resources (Pointers)
     }
 
-    public Stream Stream
+    /// <summary>
+    /// The input stream, or <c>null</c> once this reader has been disposed.
+    /// </summary>
+    public Stream? Stream
     {
         get { return _Stream; }
     }
@@ -89,7 +92,7 @@ public class CsvReader : IDisposable
     /// Will read the next row
     /// </summary>
     /// <returns>Array of columns if successful and there's something to read. Otherwise <value>null</value></returns>
-    public string[] ReadRow()
+    public string[]? ReadRow()
     {
         if (null == _Stream) return null;
         lock (this)

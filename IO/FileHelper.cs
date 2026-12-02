@@ -39,7 +39,7 @@ public static class FileHelper
 
     public static string AquireUploadFileName(
         string fileName,
-        string folder, string subFolder,
+        string folder, string? subFolder,
         bool appendDateTime,
         bool stripUnicodeFileNames,
         bool renameDangerousExtensions
@@ -116,11 +116,11 @@ public static class FileHelper
     /// Creates an empty file in the TEMP folder.
     /// Note that you might want to reset the file's permissions after moving, because it has the permissions of the TEMP folder.
     /// </summary>
-    /// <returns>Path to the temp file that was created</returns>
-    public static string CreateEmptyTempFile()
+    /// <returns>Path to the temp file that was created, or <c>null</c> if it could not be created</returns>
+    public static string? CreateEmptyTempFile()
     {
         string tempFilePath = FolderHelper.GetTempDir() + Guid.NewGuid().ToString() + ".tmp";
-        FileStream fs = null;
+        FileStream? fs = null;
         while (true)
         {
             try

@@ -2,8 +2,6 @@
 using System.Drawing.Imaging;
 using Codenet.Drawing.Common;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.GdiPlus;
 
 public static class ImageExifExtensions
@@ -12,8 +10,8 @@ public static class ImageExifExtensions
     {
         if (image == null) return;
 
-        PropertyItem item = image.GetPropertyItem((int)ExifPropertyTag.PropertyTagOrientation);
-        if (item != null)
+        PropertyItem? item = image.GetPropertyItem((int)ExifPropertyTag.PropertyTagOrientation);
+        if (item?.Value != null)
         {
             switch (item.Value[0])
             {

@@ -4,9 +4,12 @@ namespace Codenet.IO;
 
 public class TemporaryFileDeleter : IDisposable
 {
-    private string _LocalFilePath;
+    private string? _LocalFilePath;
 
-    public string LocalFilePath
+    /// <summary>
+    /// Path of the file to delete, or <c>null</c> once it was deleted or released via <see cref="DoNotDelete"/>.
+    /// </summary>
+    public string? LocalFilePath
     {
         get { return _LocalFilePath; }
     }
@@ -22,7 +25,7 @@ public class TemporaryFileDeleter : IDisposable
 
     public void DeleteFile()
     {
-        string path = _LocalFilePath;
+        string? path = _LocalFilePath;
         _LocalFilePath = null;
         if (path == null) return;
         System.IO.File.Delete(path);

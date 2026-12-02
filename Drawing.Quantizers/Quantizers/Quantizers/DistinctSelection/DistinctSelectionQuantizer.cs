@@ -21,10 +21,11 @@ public class DistinctSelectionQuantizer : BaseColorCacheQuantizer
 {
     #region Fields
 
-    private List<NeatColor> palette;
+    // Per-run state: assigned when the quantizer is prepared, and only used between Prepare() and Finish()
+    private List<NeatColor> palette = null!;
     private Int32 foundColorCount;
 
-    private ConcurrentDictionary<UInt32, DistinctColorInfo> colorMap;
+    private ConcurrentDictionary<UInt32, DistinctColorInfo> colorMap = null!;
 
     #endregion
 
@@ -32,7 +33,7 @@ public class DistinctSelectionQuantizer : BaseColorCacheQuantizer
 
     private static Boolean ProcessList(Int32 colorCount, List<DistinctColorInfo> list, ICollection<IEqualityComparer<DistinctColorInfo>> comparers, out List<DistinctColorInfo> outputList)
     {
-        IEqualityComparer<DistinctColorInfo> bestComparer = null;
+        IEqualityComparer<DistinctColorInfo>? bestComparer = null;
         Int32 maximalCount = 0;
         outputList = list;
 
@@ -54,7 +55,8 @@ public class DistinctSelectionQuantizer : BaseColorCacheQuantizer
             }
         }
 
-        comparers.Remove(bestComparer);
+        if (bestComparer != null)
+            comparers.Remove(bestComparer);
         return comparers.Count > 0 && maximalCount > colorCount;
     }
 

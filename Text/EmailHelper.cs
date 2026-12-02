@@ -16,7 +16,7 @@ public static class EmailHelper
     /// </summary>
     /// <param name="email">input email address</param>
     /// <returns>normalized email address, or null if invalid</returns>
-    public static string NormalizeEmail(string email)
+    public static string? NormalizeEmail(string email)
     {
         email = email.Trim().ToLowerInvariant();
         if (!IsValidEmail(email)) return null;
@@ -37,7 +37,7 @@ public static class EmailHelper
     /// </summary>
     /// <param name="email"></param>
     /// <returns>Domain name or null</returns>
-    public static string GetEmailDomain(string email)
+    public static string? GetEmailDomain(string email)
     {
         int atIndex = email.IndexOf('@');
         if (atIndex > -1)

@@ -34,9 +34,10 @@ public class UniformQuantizer : BaseColorQuantizer
 {
     #region Fields
 
-    private UniformColorSlot[] redSlots;
-    private UniformColorSlot[] greenSlots;
-    private UniformColorSlot[] blueSlots;
+    // Per-run state: assigned when the quantizer is prepared, and only used between Prepare() and Finish()
+    private UniformColorSlot[] redSlots = null!;
+    private UniformColorSlot[] greenSlots = null!;
+    private UniformColorSlot[] blueSlots = null!;
 
     #endregion
 
@@ -74,7 +75,7 @@ public class UniformQuantizer : BaseColorQuantizer
     protected override List<NeatColor> OnGetPalette(Int32 colorCount)
     {
         // use optimized palette, if any
-        List<NeatColor> optimizedPalette = base.OnGetPalette(colorCount);
+        List<NeatColor>? optimizedPalette = base.OnGetPalette(colorCount);
         if (optimizedPalette != null) return optimizedPalette;
 
         // otherwise synthetize one

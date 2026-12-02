@@ -14,7 +14,7 @@ public static partial class StringExtensions
     /// </summary>
     /// <param name="input">input email address</param>
     /// <returns>normalized email address, or null if invalid</returns>
-    public static string NormalizeEmail(this string input)
+    public static string? NormalizeEmail(this string input)
     {
         return EmailHelper.NormalizeEmail(input);
     }
@@ -23,7 +23,7 @@ public static partial class StringExtensions
     /// Extracts the domain name out of an email address
     /// </summary>
     /// <returns>Domain name or null</returns>
-    public static string GetEmailDomain(this string input)
+    public static string? GetEmailDomain(this string input)
     {
         return EmailHelper.GetEmailDomain(input);
     }

@@ -80,7 +80,7 @@ public class GdiPlusImageBuffer : ImageBuffer
         Rectangle bounds = Rectangle.FromLTRB(0, 0, bitmap.Width, bitmap.Height);
 
         // locks the bitmap data
-        BitmapData bitmapData = null;
+        BitmapData bitmapData;
         lock (bitmap) bitmapData = bitmap.LockBits(bounds, lockMode, bitmap.PixelFormat);
 
         var stride = bitmapData.Stride < 0 ? -bitmapData.Stride : bitmapData.Stride;
@@ -137,7 +137,7 @@ public class GdiPlusImageBuffer : ImageBuffer
         return QuantizeImage(source, quantizer, null, colorCount, parallelTaskCount);
     }
 
-    public static Image QuantizeImage(ImageBuffer source, IColorQuantizer quantizer, IColorDitherer ditherer, Int32 colorCount, Int32 parallelTaskCount = 4)
+    public static Image QuantizeImage(ImageBuffer source, IColorQuantizer quantizer, IColorDitherer? ditherer, Int32 colorCount, Int32 parallelTaskCount = 4)
     {
         // checks parameters
         CheckNull(source, "source");
@@ -163,7 +163,7 @@ public class GdiPlusImageBuffer : ImageBuffer
         return QuantizeImage(sourceImage, quantizer, null, colorCount, parallelTaskCount);
     }
 
-    public static Image QuantizeImage(Image sourceImage, IColorQuantizer quantizer, IColorDitherer ditherer, Int32 colorCount, Int32 parallelTaskCount = 4)
+    public static Image QuantizeImage(Image sourceImage, IColorQuantizer quantizer, IColorDitherer? ditherer, Int32 colorCount, Int32 parallelTaskCount = 4)
     {
         // checks parameters
         CheckNull(sourceImage, "sourceImage");

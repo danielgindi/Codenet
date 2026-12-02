@@ -30,9 +30,10 @@ public class OctreeQuantizer : BaseColorQuantizer
 {
     #region Fields
 
-    private OctreeNode root;
+    // Per-run state: assigned when the quantizer is prepared, and only used between Prepare() and Finish()
+    private OctreeNode root = null!;
     private Int32 lastColorCount;
-    private List<OctreeNode>[] levels;
+    private List<OctreeNode>[] levels = null!;
 
     #endregion
 
@@ -97,7 +98,7 @@ public class OctreeQuantizer : BaseColorQuantizer
     protected override List<NeatColor> OnGetPalette(Int32 colorCount)
     {
         // use optimized palette, if any
-        List<NeatColor> optimizedPalette = base.OnGetPalette(colorCount);
+        List<NeatColor>? optimizedPalette = base.OnGetPalette(colorCount);
         if (optimizedPalette != null) return optimizedPalette;
 
         // otherwise let's get to build one

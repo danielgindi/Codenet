@@ -9,7 +9,7 @@ namespace Codenet.Drawing.ImageProcessing;
 /// </summary>
 internal class SharedPinnedByteArray : IDisposable
 {
-    internal byte[] Bits = null;
+    internal byte[]? Bits = null; // null once disposed
     internal GCHandle? Handle = null;
     internal IntPtr BitsPtr = IntPtr.Zero;
     private int _RefCount = 0;

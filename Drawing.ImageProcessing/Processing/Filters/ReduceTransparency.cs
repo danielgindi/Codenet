@@ -18,7 +18,7 @@ public class ReduceTransparency : IImageFilter
         DirectAccessBitmap bmp,
         params object[] args)
     {
-        TransparencyMultiplier multiplier = null;
+        TransparencyMultiplier? multiplier = null;
 
         foreach (object arg in args)
         {

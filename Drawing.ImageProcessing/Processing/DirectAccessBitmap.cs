@@ -7,9 +7,9 @@ namespace Codenet.Drawing.ImageProcessing.Processing;
 public class DirectAccessBitmap : IDisposable
 {
     #region Private Member Variables
-    private DirectAccessBitmap _Owner;
-    private SharedPinnedByteArray _ByteArray;
-    private Bitmap _Bitmap;
+    private DirectAccessBitmap? _Owner; // null unless this is a view created via CreateView()
+    private SharedPinnedByteArray? _ByteArray; // null once detached/disposed
+    private Bitmap? _Bitmap; // null once detached/disposed
     private int _Stride;
     private int _PixelFormatSize;
     private int _StartX;
@@ -42,7 +42,7 @@ public class DirectAccessBitmap : IDisposable
     public DirectAccessBitmap(Bitmap source, PixelFormat pixelFormat)
         : this(source.Width, source.Height, pixelFormat)
     {
-        using (Graphics g = Graphics.FromImage(_Bitmap))
+        using (Graphics g = Graphics.FromImage(Bitmap))
         {
             g.DrawImage(source, 0, 0, source.Width, source.Height);
         }
@@ -75,17 +75,25 @@ public class DirectAccessBitmap : IDisposable
     /// This property's value will be null if this DirectAccessBitmap is not a view on another 
     /// <see cref="DirectAccessBitmap"/>.
     /// </summary>
-    public DirectAccessBitmap Owner
+    public DirectAccessBitmap? Owner
     {
         get { return _Owner; }
     }
 
     /// <summary>
-    /// Returns the array of the bitmap's bits.
+    /// The pinned pixel buffer; throws once the bitmap was detached or disposed.
+    /// </summary>
+    private SharedPinnedByteArray ByteArray
+    {
+        get { return _ByteArray ?? throw new ObjectDisposedException(nameof(DirectAccessBitmap), "The bitmap was detached or disposed."); }
+    }
+
+    /// <summary>
+    /// Returns the array of the bitmap's bits. Throws once the bitmap was detached or disposed.
     /// </summary>
     public byte[] Bits
     {
-        get { return _ByteArray.Bits; }
+        get { return ByteArray.Bits ?? throw new ObjectDisposedException(nameof(DirectAccessBitmap), "The pixel buffer was released."); }
     }
 
     /// <summary>
@@ -93,16 +101,16 @@ public class DirectAccessBitmap : IDisposable
     /// </summary>
     public IntPtr BitsPtr
     {
-        get { return _ByteArray.BitsPtr; }
+        get { return ByteArray.BitsPtr; }
     }
 
     /// <summary>
     /// Gets the underlying <see cref="System.Drawing.Bitmap"/>
-    /// that this DirectAccessBitmap wraps.
+    /// that this DirectAccessBitmap wraps. Throws once the bitmap was detached or disposed.
     /// </summary>
     public Bitmap Bitmap
     {
-        get { return _Bitmap; }
+        get { return _Bitmap ?? throw new ObjectDisposedException(nameof(DirectAccessBitmap), "The bitmap was detached or disposed."); }
     }
 
     /// <summary>
@@ -183,24 +191,25 @@ public class DirectAccessBitmap : IDisposable
         _Owner = source;
         _PixelFormatSize = source._PixelFormatSize;
         _Stride = source._Stride;
-        _ByteArray = source._ByteArray;
-        _ByteArray.AddReference();
+        var byteArray = source.ByteArray;
+        byteArray.AddReference();
+        _ByteArray = byteArray;
         _OriginalWidth = source._OriginalWidth;
         _OriginalHeight = source._OriginalHeight;
 
         if (viewArea.X < 0) viewArea.X = 0;
         if (viewArea.Y < 0) viewArea.Y = 0;
-        if (viewArea.Width > Owner.Width) viewArea.Width = Owner.Width;
-        if (viewArea.Height > Owner.Height) viewArea.Height = Owner.Height;
+        if (viewArea.Width > source.Width) viewArea.Width = source.Width;
+        if (viewArea.Height > source.Height) viewArea.Height = source.Height;
 
-        _StartX = Owner.StartX + viewArea.X;
-        _StartY = Owner.StartY + viewArea.Y;
+        _StartX = source.StartX + viewArea.X;
+        _StartY = source.StartY + viewArea.Y;
 
         try
         {
             int ownerStartOffset = (_Stride * _StartY) + (_StartX * (_PixelFormatSize / 8));
             _Bitmap = new Bitmap(viewArea.Width, viewArea.Height, _Stride, source.Bitmap.PixelFormat,
-                (IntPtr)(((int)_ByteArray.BitsPtr) + ownerStartOffset));
+                (IntPtr)(((int)byteArray.BitsPtr) + ownerStartOffset));
             _Width = viewArea.Width;
             _Height = viewArea.Height;
         }
@@ -208,7 +217,7 @@ public class DirectAccessBitmap : IDisposable
         {
             if (_Bitmap == null)
             {
-                _ByteArray.ReleaseReference();
+                byteArray.ReleaseReference();
                 _ByteArray = null;
             }
         }
@@ -224,9 +233,10 @@ public class DirectAccessBitmap : IDisposable
         return new DirectAccessBitmap(this, viewArea);
     }
 
-    public Bitmap DetachBitmap()
+    /// <returns>The underlying bitmap, or <c>null</c> if it was already detached</returns>
+    public Bitmap? DetachBitmap()
     {
-        Bitmap bmp = _Bitmap;
+        Bitmap? bmp = _Bitmap;
         _Bitmap = null;
 
         if (_ByteArray != null)

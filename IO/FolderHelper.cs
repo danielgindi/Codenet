@@ -35,7 +35,7 @@ public static class FolderHelper
 
     public static string GetTempDir()
     {
-        string path = null;
+        string? path = null;
         try
         {
             path = Path.GetTempPath();
@@ -65,6 +65,9 @@ public static class FolderHelper
             {
             }
         }
+
+        if (path == null || path.Length == 0)
+            throw new UnauthorizedAccessException("Cannot access TEMP folder!");
 
         if (!path.EndsWith(@"/") && !path.EndsWith(@"\"))
         {

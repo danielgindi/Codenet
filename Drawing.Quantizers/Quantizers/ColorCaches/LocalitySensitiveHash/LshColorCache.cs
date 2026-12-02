@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Codenet.Drawing.Common;
 using Codenet.Drawing.Common.Helpers;
 
@@ -40,6 +41,8 @@ public class LshColorCache : BaseColorCache
     public Byte Quality
     {
         get { return quality; }
+
+        [MemberNotNull(nameof(buckets))]
         set
         {
             quality = value;

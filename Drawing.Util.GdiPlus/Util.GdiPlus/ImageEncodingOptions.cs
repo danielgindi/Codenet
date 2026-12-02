@@ -1,8 +1,6 @@
 ﻿using System.Drawing;
 using Codenet.Drawing.Quantizers.Quantizers;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.GdiPlus;
 
 public class ImageEncodingOptions

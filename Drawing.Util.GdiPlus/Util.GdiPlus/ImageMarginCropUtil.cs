@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Drawing;
 
-#nullable enable
-
 namespace Codenet.Drawing.Util.GdiPlus;
 
 public static class ImageMarginCropUtil

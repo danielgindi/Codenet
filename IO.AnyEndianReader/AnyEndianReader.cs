@@ -5,11 +5,11 @@ namespace Codenet.IO;
 
 public class AnyEndianReader : IDisposable
 {
-    private Stream _Stream;
+    private Stream? _Stream;
     private bool _LittleEndian = true;
     private bool _LeaveOpen = false;
     private byte[] _Buffer = new byte[4];
-    static private byte[] _StretchingBuffer;
+    static private byte[]? _StretchingBuffer;
 
     public AnyEndianReader(Stream input)
         : this(input, false)
@@ -33,7 +33,7 @@ public class AnyEndianReader : IDisposable
     {
         if (disposing)
         {
-            Stream mStream = _Stream;
+            Stream? mStream = _Stream;
             _Stream = null;
             if (mStream != null && !_LeaveOpen)
             {
@@ -58,21 +58,33 @@ public class AnyEndianReader : IDisposable
         set { _LittleEndian = value; }
     }
 
-    public virtual Stream BaseStream
+    /// <summary>
+    /// The underlying stream, or <c>null</c> once this reader has been disposed.
+    /// </summary>
+    public virtual Stream? BaseStream
     {
         get { return this._Stream; }
+    }
+
+    /// <summary>
+    /// The underlying stream for internal reads; throws if this reader has been disposed.
+    /// </summary>
+    private Stream Stream
+    {
+        get { return _Stream ?? throw new ObjectDisposedException(nameof(AnyEndianReader)); }
     }
 
     #endregion
 
     #region Readers
 
-    public virtual byte[] ReadBytes(int length)
+    /// <returns>The bytes read, or <c>null</c> if fewer than <paramref name="length"/> bytes were available</returns>
+    public virtual byte[]? ReadBytes(int length)
     {
         if (length > 64)
         {
             byte[] bytes = new byte[length];
-            if (_Stream.Read(bytes, 0, length) == length)
+            if (Stream.Read(bytes, 0, length) == length)
             {
                 return bytes;
             }
@@ -83,7 +95,7 @@ public class AnyEndianReader : IDisposable
             {
                 _StretchingBuffer = new byte[length];
             }
-            if (_Stream.Read(_StretchingBuffer, 0, length) == length)
+            if (Stream.Read(_StretchingBuffer, 0, length) == length)
             {
                 return _StretchingBuffer;
             }
@@ -93,19 +105,19 @@ public class AnyEndianReader : IDisposable
 
     public virtual byte ReadByte()
     {
-        int value = _Stream.ReadByte();
+        int value = Stream.ReadByte();
         return value == -1 ? (byte)0 : (byte)value;
     }
 
     public virtual sbyte ReadSByte()
     {
-        int value = _Stream.ReadByte();
+        int value = Stream.ReadByte();
         return value == -1 ? (sbyte)0 : (sbyte)value;
     }
 
     public virtual Int16 ReadInt16()
     {
-        _Stream.Read(_Buffer, 0, 2);
+        Stream.Read(_Buffer, 0, 2);
         if (_LittleEndian)
         {
             return (short)(_Buffer[0] | _Buffer[1] << 8);
@@ -118,7 +130,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual UInt16 ReadUInt16()
     {
-        _Stream.Read(_Buffer, 0, 2);
+        Stream.Read(_Buffer, 0, 2);
         if (_LittleEndian)
         {
             return (UInt16)(_Buffer[0] | _Buffer[1] << 8);
@@ -131,7 +143,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual Int32 ReadInt32()
     {
-        _Stream.Read(_Buffer, 0, 4);
+        Stream.Read(_Buffer, 0, 4);
         if (_LittleEndian)
         {
             return (Int32)(_Buffer[0] | _Buffer[1] << 8 | _Buffer[2] << 16 | _Buffer[3] << 24);
@@ -144,7 +156,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual UInt32 ReadUInt32()
     {
-        _Stream.Read(_Buffer, 0, 4);
+        Stream.Read(_Buffer, 0, 4);
         if (_LittleEndian)
         {
             return (UInt32)(_Buffer[0] | _Buffer[1] << 8 | _Buffer[2] << 16 | _Buffer[3] << 24);
@@ -157,7 +169,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual Int64 ReadInt64()
     {
-        _Stream.Read(_Buffer, 0, 8);
+        Stream.Read(_Buffer, 0, 8);
         if (_LittleEndian)
         {
             return (Int64)(_Buffer[0] | _Buffer[1] << 8 | _Buffer[2] << 16 | _Buffer[3] << 24);
@@ -170,7 +182,7 @@ public class AnyEndianReader : IDisposable
 
     public virtual UInt64 ReadUInt64()
     {
-        _Stream.Read(_Buffer, 0, 8);
+        Stream.Read(_Buffer, 0, 8);
         if (_LittleEndian)
         {
             return (UInt64)(_Buffer[0] | _Buffer[1] << 8 | _Buffer[2] << 16 | _Buffer[3] << 24 | _Buffer[4] << 32 | _Buffer[5] << 40 | _Buffer[6] << 48 | _Buffer[7] << 56);
