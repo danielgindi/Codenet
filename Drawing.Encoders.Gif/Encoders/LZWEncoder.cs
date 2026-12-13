@@ -268,8 +268,7 @@ public class LZWEncoder
 
         --remaining;
 
-        int temp = curPixel + 1;
-        if (temp < pixAry.GetUpperBound(0))
+        if (curPixel < pixAry.Length)
         {
             byte pix = pixAry[curPixel++];
 

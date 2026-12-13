@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CodeNetVersion)' == ''">
+    <DefineConstants>$(DefineConstants);LOCAL_BUILD</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CodeNetVersion)' == ''">
+    <ProjectReference Include="../../Drawing.Util.Skia/Drawing.Util.Skia.csproj" />
+    <ProjectReference Include="../../Drawing.Util.GdiPlus/Drawing.Util.GdiPlus.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CodeNetVersion)' != ''">
+    <PackageReference Include="Codenet.Drawing.Util.Skia" Version="$(CodeNetVersion)" />
+  </ItemGroup>
+</Project>

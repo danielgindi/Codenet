@@ -110,15 +110,6 @@ public static class ImageFrameProcessingUtil
                 gifEncoder.SetSize(sourceImage.Width, sourceImage.Height);
                 gifEncoder.SetRepeat(loopCount);
 
-                byte[] pallette = GetPropertyValue(sourceImage, ExifPropertyTag.PropertyTagGlobalPalette);
-                Color transparentColor = Color.Transparent;
-                try
-                {
-                    var transparentColorIndex = GetPropertyValue(sourceImage, ExifPropertyTag.PropertyTagIndexTransparent)[0];
-                    transparentColor = Color.FromArgb(pallette[transparentColorIndex * 3], pallette[transparentColorIndex * 3 + 1], pallette[transparentColorIndex * 3 + 2]);
-                }
-                catch { }
-
                 Action<Image, int> addFrame = (input, duration) =>
                 {
                     BaseColorQuantizer? quantizer = null;
@@ -136,12 +127,30 @@ public static class ImageFrameProcessingUtil
                     using var quantizedBuffer = ImageBuffer.Allocate(input.Width, input.Height, targetPixelFormat);
                     inputBuffer.Quantize(quantizedBuffer, quantizer, 255, 4);
 
-                    var transparentIndex = quantizer.GetPaletteIndex(NeatColor.FromARGB(unchecked((UInt32)transparentColor.ToArgb())), 0, 0);
-                    if (transparentIndex != -1)
+                    var transparentColor = Color.Empty;
+                    using var sourcePixel = new PixelAccess(inputBuffer);
+                    using var targetPixel = new PixelAccess(quantizedBuffer);
+                    for (int y = 0; y < input.Height; y++)
                     {
-                        transparentColor = Color.FromArgb(unchecked((int)quantizedBuffer.GetPaletteColor(transparentIndex).ARGB));
+                        for (int x = 0; x < input.Width; x++)
+                        {
+                            if (inputBuffer.ReadColorUsingPixelFrom(sourcePixel, x, y).Alpha != 0)
+                                continue;
+
+                            // Quantization flattens alpha. Reserve a separate palette entry
+                            // so transparent pixels cannot hide an opaque color as well.
+                            if (transparentColor == Color.Empty)
+                            {
+                                transparentColor = Color.FromArgb(0);
+                                quantizedBuffer.Palette!.Add(NeatColor.FromARGB(0u));
+                            }
+
+                            quantizedBuffer.WriteIndexUsingPixelAt(targetPixel, x, y, quantizedBuffer.Palette!.Count - 1);
+                        }
                     }
                     
+                    // Frames are fully composited; clear even opaque frames before the next one.
+                    gifEncoder.SetNextFrameDispose(2);
                     gifEncoder.SetNextFrameDuration(duration * 10);
                     gifEncoder.SetNextFrameTransparentColor(transparentColor);
                     gifEncoder.AddFrame(quantizedBuffer);

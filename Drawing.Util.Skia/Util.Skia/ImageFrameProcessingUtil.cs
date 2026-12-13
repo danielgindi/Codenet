@@ -123,15 +123,32 @@ public static class ImageFrameProcessingUtil
                         using var quantizedBuffer = ImageBuffer.Allocate(input.Width, input.Height, targetPixelFormat);
                         inputBuffer.Quantize(quantizedBuffer, quantizer, 255, 4);
 
-                        var transparentColor = NeatColor.FromARGB(0x00FFFFFFu);
-                        var transparentIndex = quantizer.GetPaletteIndex(transparentColor, 0, 0);
-                        if (transparentIndex != -1)
+                        var transparentColor = Color.Empty;
+                        using var sourcePixel = new PixelAccess(inputBuffer);
+                        using var targetPixel = new PixelAccess(quantizedBuffer);
+                        for (int y = 0; y < input.Height; y++)
                         {
-                            transparentColor = quantizedBuffer.GetPaletteColor(transparentIndex);
+                            for (int x = 0; x < input.Width; x++)
+                            {
+                                if (inputBuffer.ReadColorUsingPixelFrom(sourcePixel, x, y).Alpha != 0)
+                                    continue;
+
+                                // Quantization flattens alpha. Reserve a separate palette entry
+                                // so transparent pixels cannot hide an opaque color as well.
+                                if (transparentColor == Color.Empty)
+                                {
+                                    transparentColor = Color.FromArgb(0);
+                                    quantizedBuffer.Palette!.Add(NeatColor.FromARGB(0u));
+                                }
+
+                                quantizedBuffer.WriteIndexUsingPixelAt(targetPixel, x, y, quantizedBuffer.Palette!.Count - 1);
+                            }
                         }
 
+                        // Frames are fully composited; clear even opaque frames before the next one.
+                        gifEncoder.SetNextFrameDispose(2);
                         gifEncoder.SetNextFrameDuration(duration);
-                        gifEncoder.SetNextFrameTransparentColor(Color.FromArgb(unchecked((int)transparentColor.ARGB)));
+                        gifEncoder.SetNextFrameTransparentColor(transparentColor);
                         gifEncoder.AddFrame(quantizedBuffer);
                     };
 
